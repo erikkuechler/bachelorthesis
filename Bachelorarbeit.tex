@@ -1,0 +1,177 @@
+%% Bachelorarbeit
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Einstellungen %%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[
+	12pt,
+	chapterprefix=true, 
+	parskip=half, 
+	oneside
+]{scrbook}
+
+% Seitengröße und Ränder
+\usepackage[a4paper, left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+% Überschriften
+\addtokomafont{disposition}{\rmfamily}
+
+% Sprache
+\usepackage[german]{babel}
+
+% Text Encoding
+\usepackage[utf8]{inputenc}
+
+% Links im Inhaltsverzeichnis
+\usepackage[hidelinks]{hyperref}
+
+% Zeilenabstand auf 1.15 setzen
+\usepackage{setspace}
+\setstretch{1.15}
+
+% Paket zum Einfügen von PDFs
+\usepackage{pdfpages}
+
+% Kopf- und Fußzeile
+\usepackage[automark,headsepline]{scrlayer-scrpage} 
+\pagestyle{scrheadings}
+\clearscrheadings
+\ihead{\leftmark}
+\cfoot*{}
+\ofoot*{\thepage}
+
+% Quelltext
+\usepackage{listings}
+\renewcommand{\lstlistlistingname}{Source Code}
+\renewcommand{\lstlistingname}{Code snippet}
+\lstset{
+	numbers=left,
+	captionpos=b,
+	xleftmargin=2em,
+	frame=tb,
+	framerule=1pt,
+	aboveskip=15pt,
+	belowskip=15pt,
+	basicstyle=\ttfamily,
+	numberstyle=\footnotesize\ttfamily,
+	showstringspaces=false
+}
+
+% Bibliografie
+\usepackage[backend=bibtex,style=alphabetic]{biblatex}
+\addbibresource{bibfile.bib}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% Inhalt %%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+\includepdf[pages=1]{Deckblatt.pdf}
+
+\pagenumbering{gobble}
+
+\newpage
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+\chapter{Einleitung}
+\section{Hintergrund und Motivation}
+Ihre Einleitung beginnt hier!
+
+
+Kief Morris bezeichnet die Ära, in der IT-Systeme direkt auf physischer Hardware betrieben wurden, als „Eisenzeit“. Im Gegensatz dazu sei im „Cloud Age“ diese enge Bindung aufgehoben worden, was Menschen von repetitiver Arbeit entlastet und eine höhere Geschwindigkeit sowie Zuverlässigkeit ermöglicht \cite[S.~4]{morris_infrastructure_2016}.
+
+Worum gehts? Wo kommen wir her und wo wollen wir hin?
+
+
+
+\section{Zielsetzung}
+Das Ziel der Arbeit ist es, verschiedene Automatisierungstools anhand definierter Kriterien zu untersuchen und zu vergleichen. Die zentrale Forschungsfrage lautet: 
+
+\begin{itemize}
+    \item \textbf{Q1} Wie unterscheiden sich Ansible, Puppet und Nix hinsichtlich Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch bei unterschiedlichen Use Cases?
+\end{itemize}
+
+\chapter{Fachliche Grundlagen}
+\section{Grundlagen der Infrastruktur-Automatisierung}
+
+
+\section{Einführung in die Automatisierungstools}
+\section{Verwandte Arbeiten}
+
+\chapter{Methoden}
+\section{Auswahl und Beschreibung der Use Cases}
+\section{Messmethodik}
+
+\chapter{Implementierung}
+\section{Einrichtung der Testumgebungen}
+\section{Durchführung der Tests}
+
+\chapter{Evaluation von Automatisierungstools}
+\section{Zeiteffizienz}
+\section{Benutzerfreundlichkeit}
+\section{Wartbarkeit}
+\section{Ressourcenverbrauch}
+
+\chapter{Diskussion}
+\section{Interpretation der Ergebnisse}
+\section{Praxisrelevanz und Empfehlungen}
+
+\chapter{Fazit}
+\section{Zusammenfassung}
+\section{Ausblick}
+
+\chapter{DEMO CONTENT}
+\section{Eine Überschrift}
+Beginnen Sie einfach mit dem Schreiben Ihres Dokuments und verwenden Sie die Schaltfläche Neu kompilieren, um die aktualisierte PDF-Vorschau anzuzeigen. Beispiele für häufig verwendete Befehle und Funktionen sind unten aufgeführt, um Ihnen den Einstieg zu erleichtern. Sobald Sie sich mit dem Editor vertraut gemacht haben, finden Sie verschiedene Projekteinstellungen im Menu, das Sie über die Schaltfläche ganz oben links im Editor erreichen. \cite{greenwade93}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.25\linewidth]{Abbildungen/frog.jpg}
+\caption{\label{fig:frog}This frog was uploaded via the file-tree menu.}
+\end{figure}
+
+\begin{lstlisting}[caption={Beispiel für Python-Code}]
+---
+- name: Intro to Ansible Playbooks
+  hosts: all
+  become: true
+  tasks:
+    - name: Install cowsay
+      apt:
+        name: cowsay
+        state: present
+\end{lstlisting}
+
+Das Framework AngularJS wird intensiv verwendet. \cite{angularjs-dev-guide}
+
+Als zweites möchte ich etwas sinnloses schreiben.
+
+
+% Abbildungsverzeichnis
+\newpage
+\pagenumbering{Roman}
+\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
+\listoffigures
+
+% Source Code
+\newpage
+\addcontentsline{toc}{chapter}{Source Code}
+\lstlistoflistings
+
+% Onlinereferenzen
+\newpage
+\addcontentsline{toc}{chapter}{Onlinereferenzen}
+\printbibliography[title={Onlinereferenzen}, type=online]
+
+% Literaturverzeichnis
+\newpage
+\addcontentsline{toc}{chapter}{Literaturverzeichnis}
+\printbibliography[title={Literaturverzeichnis}, nottype=online]
+
+
+\end{document}
+
