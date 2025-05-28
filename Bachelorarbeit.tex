@@ -58,15 +58,48 @@
 	showstringspaces=false
 }
 
+% Tabellen
+\usepackage{tabularx}
+
+% Abbildungen
+\usepackage{floatflt}
+\usepackage{graphicx}
+
 % Bibliografie
-\usepackage[backend=bibtex,style=alphabetic]{biblatex}
-\addbibresource{bibfile.bib}
+\usepackage[nosectionbib]{apacite}
+\bibliographystyle{apacite}
+
+% Glossar
+\usepackage[toc]{glossaries}
+\makeglossaries
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Inhalt %%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \begin{document}
+
+\newglossaryentry{iac}{
+  name=IaC,
+  description={Infrastructure as Code - Konzept zur Automatisierung von Infrastruktur}
+}
+\newglossaryentry{ssh}{
+  name=SSH,
+  description={Secure Shell - Netzwerkprotokoll zur Verwaltung von Servern}
+}
+\newglossaryentry{yaml}{
+  name=YAML,
+  description={YAML Ain’t Markup Language - Dateiformat}
+}
+\newglossaryentry{dsl}{
+  name=DSL,
+  description={Domain-Specific Language - Eine anwendungsspezifische Sprache}
+}
+\newglossaryentry{json}{
+  name=JSON,
+  description={JavaScript Object Notation - Datenformat}
+}
+
 \includepdf[pages=1]{Deckblatt.pdf}
 
 \pagenumbering{gobble}
@@ -98,9 +131,64 @@ Das Ziel der Arbeit ist es, verschiedene Automatisierungstools anhand definierte
 \chapter{Fachliche Grundlagen}
 \section{Grundlagen der Infrastruktur-Automatisierung}
 
+Kief Morris definiert Infrastructure as Code (\gls{iac}) als Konzept zur Automatisierung von IT-Infrastruktur, dass sich an Praktiken der Softwareentwicklung orientiert: 
+
+\begin{quote} Infrastructure as code is an approach to infrastructure automation based on practices from software development. It emphasizes consistent, repeatable routines for provisioning and changing systems and their configuration. \cite[S.~5]{morris_infrastructure_2016}
+\end{quote} 
+
+In der Vergangenheit ließen sich Softwareanwendungen meistens als monolithische Komponenten in einer einheitlichen Umgebung bereitstellen, doch internetbasierte Systeme bestehen heute aus vielen verteilten Teilen, die nicht mehr zentral kontrollierbar sind. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz. Sie werden verwendet, um automatisch die als Code definierten Anforderungen umzusetzen. Versionskontrolle ermöglicht die Zusammenarbeit im Team. So wird der Zustand der Infrastruktur jederzeit transparent dokumentiert \cite[S.~86-87]{spinellis_dont_2012}.
+
+
+Im Folgenden werden nach \citeA{brikman_terraform_2022} verschiedne Ansätze dargestellt.
+
+\textbf{Prozedural vs. Deklarativ:} Bei dem prozeduralen Stil wird schrittweise beschrieben, wie ein gewünschter Endzustand zu erreichen ist. Im Gegensatz dazu beschreibt der deklarative Stil den angestrebten Endzustand und der Weg dorthin wird vom Tool selbst bestimmt.
+
+\textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Alternativ dazu können Anpassungen auch von einer Management Node aus per SSH eingespielt werden.
+
+\textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. Eine masterlose Architektur hingegen braucht das alles nicht.
 
 \section{Einführung in die Automatisierungstools}
+
+\subsection{Ansible}
+\begin{floatingfigure}[r]{0.38\textwidth}
+  \vspace{-10pt}
+  \includegraphics[width=0.38\textwidth]{Abbildungen/ansible.png}
+  \caption{Architektur von Ansible}
+  \label{fig:ansible_architektur}
+  \vspace{-10pt}
+\end{floatingfigure}
+
+Ansible\footnote{\url{https://www.ansible.com/}} wurde 2012 von Michael DeHaan als Open-Source Projekt ins Leben gerufen und wurde dann in 2015 von Red Hat übernommen. Die Architektur von Ansible erfordert keine Agents. Die Management Node, also in der Regel der eigene Computer, führt Änderungen direkt per \gls{ssh} (Secure Shell) auf den Nodes durch. Diese werden in einem Host Inventory festgehalten und Anleitungen für die Konfiguration werden im \gls{yaml}-Format in so genanten Playbooks gespeichert \cite{meijer_ansible_2022}.
+
+
+\subsection{Puppet}
+\begin{floatingfigure}[r]{0.38\textwidth}
+  \vspace{-10pt}
+  \includegraphics[width=0.38\textwidth]{Abbildungen/puppet.png}
+  \caption{Architektur von Puppet}
+  \label{fig:puppet_architektur}
+  \vspace{-10pt}
+\end{floatingfigure}
+
+Puppet\footnote{\url{https://puppet.com/}} existiert bereits seit 2005. Es verwendet eine eigene domänenspezifischen Sprache (\gls{dsl}) ähnlich mit \gls{json} für die Konfiguration und basiert auf einer Master-Agent-Architektur. Die Agents auf den Nodes werden standardmäßig alle 30 Minuten ausgeführt. Sie senden Facts an den Master und fragen den aktuellen Katalog an. Werden Ressourcen gefunden, die sich nicht im gewünschten Zustand befinden, dann werden entsprechend Änderungen vorgenommen. Zur Strukturierung verwendet Puppet Module, mit denen sich Setups in wiederverwendbare Einheiten gliedern lassen \cite{rhett_learning_2016}.
+
+\subsection{Nix}
+
+NixOS\footnote{\url{https://nixos.org/}} wurde 2003 als Forschungsprojekt von Eelco Dolstra entworfen und ist heute eine eigene Linux-Distribution, die auf dem Nix-Paketmanager basiert. Anstelle des üblichen zustandsorientierten Ansatzes wird auf eine rein funktionale Systemkonfiguration über eine Datei \texttt{configuration.nix} gesetzt. Statt manueller Änderungen am System wird die Datei entsprechend bearbeitet und dann per Befehl angewendet \cite{dolstra_nixos_2008}. 
+
+\begin{lstlisting}[caption={Systemaktualisierung in NixOS}]
+sudo nixos-rebuild switch
+\end{lstlisting}
+
 \section{Verwandte Arbeiten}
+
+Evaluationen von Tools zur Automatisierung von Infrastruktur wurden bereits aus unterschiedlichen Blickwinkeln durchgeführt.
+
+\citeA{wagbrant_automated_2022} untersuchten Ansible, Puppet und SaltStack hinsichtlich ihrer Eignung für die automatisierte Konfiguration von Netzwerkgeräten. Dazu führten sie Messungen der Konfigurationszeit und der während der Konfiguration gesendeten Bytes durch. Ihre Ergebnisse zeigten, dass SaltStack bei der Konfigurationszeit aufgrund von Proxy-Agents bei paralleler Konfiguration die beste Leistung liefert. Insgesamt sei jedoch Ansible am besten geeignet für den Einsatz in der Netzwerkautomatisierung, da dieses Tool über eine umfangreiche Auswahl an vorgefertigten Modulen für eine Vielzahl von Netzwerkgeräten verfügt. Dieses breite Modulangebot ist ein Indikator für eine aktive und große Entwicklergemeinschaft. Eine ausgeprägte Community erleichtert zudem die Fehlerbehebung, da häufig Lösungen für potenzielle Probleme bereits dokumentiert oder diskutiert worden sind.
+
+\citeA{mensah_evaluation_2025} evaluierte mit einem Fokus auf Konzepte und Paradigmen Terraform, Pulumi, Ansible, SaltStack, Chef und Puppet. Die Arbeit kommt zum Ergebnis, dass die Auswahl von einer Vielzahl von Faktoren abhängt. Besonders betont wird die Relevanz grundlegender Paradigmen für die Infrastrukturverwaltung. Die gewählte Topologie beeinflusst Installationsaufwand, Sicherheitsmechanismen und Skalierbarkeit. Die Konfigurationssprache deutet auf die Zielgruppe hin. Der imperative und deklarative Ansatz wirkt sich auf Lesbarkeit und Kontrolle aus. Veränderliche oder unveränderliche Infrastruktur bestimmt die Art der Infrastrukturpflege und auch die Community spielt laut der Evaluation eine wichtige Rolle.
+
+Auch \citeA{ozel_infrastructure_2020} präsentieren in ihrer Arbeit eine Entscheidungshilfe zur Auswahl eines passenden Tools. Dazu wurden 6 Monate lang in einem multinationalen Versicherungsunternehmen Beobachtungen dokumentiert sowie Interviews durchgeführt. Als Ergebnis der Analyse wurden acht Kriterien herausgearbeitet, darunter etwa die Unterscheidung zwischen Konfigurationsmanagement und Orchestrierung, wandelbarer und unwandelbarer Infrastruktur, deklarativer und prozeduraler Sprache, sowie agentenbasierte vs. agentenlose und Master- vs. masterlose Architekturen. Ergänzt wird die Analyse durch Aspekte wie Cloud-Nativität, Open-Source-Status und die Größe der Community. Diese Kriterien sollen bei der Entscheidung helfen. Zudem wird betont, dass weitere Forschung auf diesem Gebiet wünschenswert ist.
 
 \chapter{Methoden}
 \section{Auswahl und Beschreibung der Use Cases}
@@ -150,10 +238,13 @@ Das Framework AngularJS wird intensiv verwendet. \cite{angularjs-dev-guide}
 
 Als zweites möchte ich etwas sinnloses schreiben.
 
+% Glossar
+\newpage
+\pagenumbering{Roman}
+\printglossaries
 
 % Abbildungsverzeichnis
 \newpage
-\pagenumbering{Roman}
 \addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
 \listoffigures
 
@@ -162,15 +253,23 @@ Als zweites möchte ich etwas sinnloses schreiben.
 \addcontentsline{toc}{chapter}{Source Code}
 \lstlistoflistings
 
-% Onlinereferenzen
+% KI-Verzeichnis
 \newpage
-\addcontentsline{toc}{chapter}{Onlinereferenzen}
-\printbibliography[title={Onlinereferenzen}, type=online]
+\addcontentsline{toc}{chapter}{KI-Verzeichnis}
+\chapter*{KI-Verzeichnis}
+
+\renewcommand{\arraystretch}{1.3} % etwas mehr Zeilenhöhe für Lesbarkeit
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+    \textbf{KI-Tool} & \textbf{Teil der Arbeit (Seite)} & \textbf{Verwendungszweck} \\
+    \hline
+    DeepL & Abstract (S. 1) & Übersetzen des deutschen Abstracts auf Englisch \\
+    ChatGPT & 6. Implementierung & Generierung von Code \\
+    Lorem & Ipsum & dolor \\
+\end{tabularx}
 
 % Literaturverzeichnis
 \newpage
-\addcontentsline{toc}{chapter}{Literaturverzeichnis}
-\printbibliography[title={Literaturverzeichnis}, nottype=online]
+\bibliography{bibfile}
 
 
 \end{document}
