@@ -111,22 +111,36 @@
 \pagenumbering{arabic}
 
 \chapter{Einleitung}
+
+Die Automatisierung von IT-Infrastruktur hat sich in den letzten Jahren zu einem zentralen Bestandteil moderner Systemarchitekturen entwickelt. Um mit wachsender Komplexität und Skalierung Schritt zu halten, setzen viele Unternehmen auf Konzepte wie Infrastructure as Code (\gls{iac}), die eine automatisierte und versionierbare Verwaltung von Infrastruktur ermöglichen. 
+
+Zahlreiche Werkzeuge mit teils erheblich unterschiedlichen Ansätzen, Paradigmen und Zielgruppen wurden in diesem Zusammenhang entwickelt. Während einige Tools deklarative Modelle verfolgen und weitgehend agentenlos arbeiten, setzen andere auf prozedurale Beschreibungen und zentrale Steuerungseinheiten. Für IT-Teams und Entscheider kann die Auswahl solcher Werkzeuge eine Herausforderung darstellen, insbesondere vor dem Hintergrund unterschiedlicher Einsatzszenarien.
+
+
 \section{Hintergrund und Motivation}
-Ihre Einleitung beginnt hier!
 
+Diese Arbeit richtet sich vor allem an Unternehmen, die große Mengen an Servern verwalten, wie beispielsweise Hosting-Anbieter und Cloud-Service-Provider. Durch ein besseres Verständnis der verfügbaren Automatisierungstools können sie fundierte Entscheidungen treffen, welche Technologie am besten geeignet ist, um ihre Infrastruktur effizient und skalierbar zu verwalten.
 
-Kief Morris bezeichnet die Ära, in der IT-Systeme direkt auf physischer Hardware betrieben wurden, als „Eisenzeit“. Im Gegensatz dazu sei im „Cloud Age“ diese enge Bindung aufgehoben worden, was Menschen von repetitiver Arbeit entlastet und eine höhere Geschwindigkeit sowie Zuverlässigkeit ermöglicht \cite[S.~4]{morris_infrastructure_2016}.
+Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible gilt mit über 65.000 GitHub-Stars\footnote{\url{https://github.com/ansible/ansible}} (Stand: Mai 2025) als eines der populärsten Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert.
 
-Worum gehts? Wo kommen wir her und wo wollen wir hin?
+Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz.
+
+Nix ist eine neuartige Alternative. Dieser Innovationscharakter eröffnet die Möglichkeit, im Rahmen dieser Arbeit eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
 
 
 
 \section{Zielsetzung}
-Das Ziel der Arbeit ist es, verschiedene Automatisierungstools anhand definierter Kriterien zu untersuchen und zu vergleichen. Die zentrale Forschungsfrage lautet: 
+Das Ziel der Arbeit ist es, die drei ausgewählten Automatisierungstools anhand definierter Kriterien zu untersuchen und zu vergleichen. 
+
+Die Untersuchung erfolgt durch eine systematische Analyse anhand verschiedener Kriterien. Für jedes der Tools wird eine Testumgebung aufgesetzt, in der verschiedene Use Cases umgesetzt werden. Am Ende der Arbeit sollen Vergleichsergebnisse ersichtlich sein, die Unterschiede der Tools aufzeigen. 
+
+Die zentrale Forschungsfrage lautet: 
 
 \begin{itemize}
     \item \textbf{Q1} Wie unterscheiden sich Ansible, Puppet und Nix hinsichtlich Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch bei unterschiedlichen Use Cases?
 \end{itemize}
+
+TODO: Tabelle mit GitHub Stars + IaC Statistik
 
 \chapter{Fachliche Grundlagen}
 \section{Grundlagen der Infrastruktur-Automatisierung}
@@ -184,7 +198,7 @@ sudo nixos-rebuild switch
 
 Evaluationen von Tools zur Automatisierung von Infrastruktur wurden bereits aus unterschiedlichen Blickwinkeln durchgeführt.
 
-\citeA{wagbrant_automated_2022} untersuchten Ansible, Puppet und SaltStack hinsichtlich ihrer Eignung für die automatisierte Konfiguration von Netzwerkgeräten. Dazu führten sie Messungen der Konfigurationszeit und der während der Konfiguration gesendeten Bytes durch. Ihre Ergebnisse zeigten, dass SaltStack bei der Konfigurationszeit aufgrund von Proxy-Agents bei paralleler Konfiguration die beste Leistung liefert. Insgesamt sei jedoch Ansible am besten geeignet für den Einsatz in der Netzwerkautomatisierung, da dieses Tool über eine umfangreiche Auswahl an vorgefertigten Modulen für eine Vielzahl von Netzwerkgeräten verfügt. Dieses breite Modulangebot ist ein Indikator für eine aktive und große Entwicklergemeinschaft. Eine ausgeprägte Community erleichtert zudem die Fehlerbehebung, da häufig Lösungen für potenzielle Probleme bereits dokumentiert oder diskutiert worden sind.
+\citeA{wagbrant_automated_2022} untersuchten Ansible, Puppet und SaltStack hinsichtlich ihrer Eignung für die automatisierte Konfiguration von Netzwerkgeräten. Dazu führten sie Messungen der Konfigurationszeit und der während der Konfiguration gesendeten Bytes durch. Ihre Ergebnisse zeigten, dass SaltStack bei der Konfigurationszeit aufgrund von Proxy-Agents bei paralleler Konfiguration die beste Leistung liefert. Proxy Agents empfangen Befehle vom Master und leiten sie per SSH an Geräte ohne eigene Agentensoftware weiter. Insgesamt sei jedoch Ansible am besten geeignet für den Einsatz in der Netzwerkautomatisierung, da dieses Tool über eine umfangreiche Auswahl an vorgefertigten Modulen für eine Vielzahl von Netzwerkgeräten verfügt. Dieses breite Modulangebot ist ein Indikator für eine aktive und große Entwicklergemeinschaft. Eine ausgeprägte Community erleichtert zudem die Fehlerbehebung, da häufig Lösungen für potenzielle Probleme bereits dokumentiert oder diskutiert worden sind.
 
 \citeA{mensah_evaluation_2025} evaluierte mit einem Fokus auf Konzepte und Paradigmen Terraform, Pulumi, Ansible, SaltStack, Chef und Puppet. Die Arbeit kommt zum Ergebnis, dass die Auswahl von einer Vielzahl von Faktoren abhängt. Besonders betont wird die Relevanz grundlegender Paradigmen für die Infrastrukturverwaltung. Die gewählte Topologie beeinflusst Installationsaufwand, Sicherheitsmechanismen und Skalierbarkeit. Die Konfigurationssprache deutet auf die Zielgruppe hin. Der imperative und deklarative Ansatz wirkt sich auf Lesbarkeit und Kontrolle aus. Veränderliche oder unveränderliche Infrastruktur bestimmt die Art der Infrastrukturpflege und auch die Community spielt laut der Evaluation eine wichtige Rolle.
 
