@@ -99,6 +99,14 @@
   name=JSON,
   description={JavaScript Object Notation - Datenformat}
 }
+\newglossaryentry{vm}{
+  name=VM,
+  description={Virtual Machine - Emulation eins Computers in isolierter Umgebung}
+}
+\newglossaryentry{lxc}{
+  name=LXC,
+  description={Linux Containers - Virtualisierungstechnologie}
+}
 
 \includepdf[pages=1]{Deckblatt.pdf}
 
@@ -119,15 +127,9 @@ Zahlreiche Werkzeuge mit teils erheblich unterschiedlichen Ansätzen, Paradigmen
 
 \section{Hintergrund und Motivation}
 
-Diese Arbeit richtet sich vor allem an Unternehmen, die große Mengen an Servern verwalten, wie beispielsweise Hosting-Anbieter und Cloud-Service-Provider. Durch ein besseres Verständnis der verfügbaren Automatisierungstools können sie fundierte Entscheidungen treffen, welche Technologie am besten geeignet ist, um ihre Infrastruktur effizient und skalierbar zu verwalten.
+Diese Arbeit richtet sich vor allem an Unternehmen, die große Mengen an Servern verwalten, wie beispielsweise Hosting-Anbieter und Cloud-Service-Provider. Durch ein besseres Verständnis der verfügbaren Automatisierungstools können sie fundierte Entscheidungen treffen, welche Technologie am besten geeignet ist, um ihre Infrastruktur effizient und skalierbar zu verwalten. 
 
-Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible gilt mit über 65.000 GitHub-Stars\footnote{\url{https://github.com/ansible/ansible}} (Stand: Mai 2025) als eines der populärsten Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert.
-
-Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz.
-
-Nix ist eine neuartige Alternative. Dieser Innovationscharakter eröffnet die Möglichkeit, im Rahmen dieser Arbeit eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
-
-
+Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible ist mit über 65.000 GitHub-Stars (Stand: Mai 2025)\footnote{\url{https://github.com/ansible/ansible}} das populärste der drei Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert. Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz. Nix ist eine neuartige Alternative. Dieser Innovationscharakter eröffnet die Möglichkeit, im Rahmen dieser Arbeit eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
 
 \section{Zielsetzung}
 Das Ziel der Arbeit ist es, die drei ausgewählten Automatisierungstools anhand definierter Kriterien zu untersuchen und zu vergleichen. 
@@ -140,26 +142,48 @@ Die zentrale Forschungsfrage lautet:
     \item \textbf{Q1} Wie unterscheiden sich Ansible, Puppet und Nix hinsichtlich Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch bei unterschiedlichen Use Cases?
 \end{itemize}
 
-TODO: Tabelle mit GitHub Stars + IaC Statistik
-
 \chapter{Fachliche Grundlagen}
+
+In diesem Kapitel werden die Grundlagen erklärt, die für das weitere Verständnis der Arbeit erforderlich sind. Dazu zählen zentrale Konzepte wie Virtualisierung, \gls{iac} sowie eine Einführung in die Funktionsweise der untersuchten Werkzeuge. Weiterhin werden vergleichbare Arbeiten mit ähnlichen Fragestellungen genauer beleuchtet.
+
+\section{Virtualisierung}
+
+Virtualisierung ist ein technisches Verfahren, bei dem es darum geht physische Computerressourcen virtuell aufzuteilen. Jede dieser Umgebungen verhält sich wie ein eigenes System. Das Ziel ist, mehrere Betriebssysteme oder Anwendungen unabhängig voneinander auf derselben Hardware auszuführen \cite[S.~1]{chiueh_survey_2005}.
+
+Unterschieden wird unter anderem zwischen virtuellen Maschinen (\gls{vm}) und Containern. Die Unterschiede werden nachfolgend nach \citeA[S.~24–27]{pahl_containerization_2015} dargestellt.
+
+\textbf{Virtuelle Maschinen:} Virtuelle Maschinen virtualisieren Hardware. Sie bilden komplette Computersysteme mit eigenem Kernel und Betriebssystem nach. \gls{vm}s basieren auf einem Hypervisor, der mehrere virtuelle Instanzen verwaltet und voneinander abschottet. Jede \gls{vm} benötigt ein vollständiges Gastbetriebssystem sowie die dazugehörigen Bibliotheken und Anwendungsdateien, was zu einem hohen Ressourcenverbrauch führt.
+
+\textbf{Container:} Container teilen sich den Kernel des Hosts. Technisch funktionieren das so, dass \textit{Namespaces} Gruppen von Prozessen voneinander isolieren und \textit{Control Groups} den Zugriff auf die Ressourcen limitieren. Dadurch sind sie leichtgewichtiger und verbrauchen weniger Ressourcen. Sie sind auch aus diesem Grund besonders für die Bereitstellung von Software geeignet. Technologien wie Docker oder Linux Container (\gls{lxc}) basieren auf diesen Prinzipien und erlauben es, Anwendungen samt ihrer Abhängigkeiten in standardisierten Images zu verpacken.
+
 \section{Grundlagen der Infrastruktur-Automatisierung}
 
-Kief Morris definiert Infrastructure as Code (\gls{iac}) als Konzept zur Automatisierung von IT-Infrastruktur, dass sich an Praktiken der Softwareentwicklung orientiert: 
+Kief Morris definiert \gls{iac} als Konzept zur Automatisierung von IT-Infrastruktur, dass sich an Praktiken der Softwareentwicklung orientiert: 
 
 \begin{quote} Infrastructure as code is an approach to infrastructure automation based on practices from software development. It emphasizes consistent, repeatable routines for provisioning and changing systems and their configuration. \cite[S.~5]{morris_infrastructure_2016}
 \end{quote} 
 
-In der Vergangenheit ließen sich Softwareanwendungen meistens als monolithische Komponenten in einer einheitlichen Umgebung bereitstellen, doch internetbasierte Systeme bestehen heute aus vielen verteilten Teilen, die nicht mehr zentral kontrollierbar sind. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz. Sie werden verwendet, um automatisch die als Code definierten Anforderungen umzusetzen. Versionskontrolle ermöglicht die Zusammenarbeit im Team. So wird der Zustand der Infrastruktur jederzeit transparent dokumentiert \cite[S.~86-87]{spinellis_dont_2012}.
+Bevor IaC sich etablierte, mussten Administratoren Server und Infrastrukturkomponenten von Hand einrichten. Die Angst vor unbeabsichtigten Änderungen, Systemausfällen oder dem Ausfall von Schlüsselpersonen mit exklusivem Wissen war weit verbreitet \cite[S.~6]{brikman_terraform_2019}.
 
+Softwareanwendungen wurden früher meist als monolithische Einheiten in einer einheitlichen Umgebung betrieben. Moderne und internetbasierte Systeme bestehen heute aus einer Vielzahl voneinander abhängiger Komponenten. Diese lassen sich nicht mehr zentral und manuell verwalten. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz \cite[S.~86-87]{spinellis_dont_2012}.
 
-Im Folgenden werden nach \citeA{brikman_terraform_2022} verschiedne Ansätze dargestellt.
+Dadurch ergeben sich viele Vorteile. Die Definitionen von Infrastruktur lassen sich teamübergreifend weitergeben, reproduzierbar testen und in Versionskontrollsystemen verwalten \cite[S.~97]{ebert_devops_2016}.
+
+Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne Ansätze dargestellt.
+
+\textbf{Konfigurationsmanagement vs. Provisionierung:} Es handelt sich um zwei verschiedene Phasen des Deployments, für die ein Tool spezifisch entwickelt worden sein kann. Provisionierung beschreibt die Erstellung eines neuen Systems. Erst danach kann die Konfiguration vorgenommen werden.
+
+\textbf{Mutable vs. Immutable:} Beim Mutable-Paradigma führen Updates zu einer einzigartigen Historie von Änderungen. Geringfügige Unterschiede werden so zugelassen. Immutable bedeutet, dass Infrastruktur nicht verändert, sondern bei jeder Änderung vollständig neu aufgebaut wird.
 
 \textbf{Prozedural vs. Deklarativ:} Bei dem prozeduralen Stil wird schrittweise beschrieben, wie ein gewünschter Endzustand zu erreichen ist. Im Gegensatz dazu beschreibt der deklarative Stil den angestrebten Endzustand und der Weg dorthin wird vom Tool selbst bestimmt.
 
+\textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. Eine masterlose Architektur hingegen braucht das alles nicht.
+
 \textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Alternativ dazu können Anpassungen auch von einer Management Node aus per SSH eingespielt werden.
 
-\textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. Eine masterlose Architektur hingegen braucht das alles nicht.
+\textbf{Große Community vs. kleine Community:} Eine große Entwicklergemeinschaft bedeutet in der Regel bessere Dokumentation und damit schnellere Lösung von Problemen. Auch bereits fertige Module und Erweiterungen können die Arbeit erleichtern.
+
+\textbf{Ausgereift vs. Neuartig:} Ausgereifte Tools zeichnen sich durch langjährige Weiterentwicklung und Stabilität aus. Neuartige Tools bieten bieten zwar oft innovative Ansätze, sind aber nicht so erprobt.
 
 \section{Einführung in die Automatisierungstools}
 
@@ -172,7 +196,7 @@ Im Folgenden werden nach \citeA{brikman_terraform_2022} verschiedne Ansätze dar
   \vspace{-10pt}
 \end{floatingfigure}
 
-Ansible\footnote{\url{https://www.ansible.com/}} wurde 2012 von Michael DeHaan als Open-Source Projekt ins Leben gerufen und wurde dann in 2015 von Red Hat übernommen. Die Architektur von Ansible erfordert keine Agents. Die Management Node, also in der Regel der eigene Computer, führt Änderungen direkt per \gls{ssh} (Secure Shell) auf den Nodes durch. Diese werden in einem Host Inventory festgehalten und Anleitungen für die Konfiguration werden im \gls{yaml}-Format in so genanten Playbooks gespeichert \cite{meijer_ansible_2022}.
+Ansible\footnote{\url{https://www.ansible.com/}} wurde 2012 von Michael DeHaan als Open-Source Projekt ins Leben gerufen und wurde dann in 2015 von Red Hat übernommen. Die Architektur von Ansible erfordert keine Agents. Die Management Node, also in der Regel der eigene Computer, führt Änderungen direkt per \gls{ssh} (Secure Shell) auf den Nodes durch. Diese werden in einem Host Inventory festgehalten und Anleitungen für die Konfiguration werden im \gls{yaml}-Format in so genanten Playbooks gespeichert \cite{meijer_ansible_2022}. WOHER DER NAME?
 
 
 \subsection{Puppet}
@@ -228,7 +252,7 @@ Auch \citeA{ozel_infrastructure_2020} präsentieren in ihrer Arbeit eine Entsche
 
 \chapter{DEMO CONTENT}
 \section{Eine Überschrift}
-Beginnen Sie einfach mit dem Schreiben Ihres Dokuments und verwenden Sie die Schaltfläche Neu kompilieren, um die aktualisierte PDF-Vorschau anzuzeigen. Beispiele für häufig verwendete Befehle und Funktionen sind unten aufgeführt, um Ihnen den Einstieg zu erleichtern. Sobald Sie sich mit dem Editor vertraut gemacht haben, finden Sie verschiedene Projekteinstellungen im Menu, das Sie über die Schaltfläche ganz oben links im Editor erreichen. \cite{greenwade93}
+Beginnen Sie einfach mit dem Schreiben Ihres Dokuments und verwenden Sie die Schaltfläche Neu kompilieren, um die aktualisierte PDF-Vorschau anzuzeigen. Beispiele für häufig verwendete Befehle und Funktionen sind unten aufgeführt, um Ihnen den Einstieg zu erleichtern. Sobald Sie sich mit dem Editor vertraut gemacht haben, finden Sie verschiedene Projekteinstellungen im Menu, das Sie über die Schaltfläche ganz oben links im Editor erreichen.
 
 \begin{figure}
 \centering
@@ -276,8 +300,8 @@ Als zweites möchte ich etwas sinnloses schreiben.
 \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
     \textbf{KI-Tool} & \textbf{Teil der Arbeit (Seite)} & \textbf{Verwendungszweck} \\
     \hline
-    DeepL & Abstract (S. 1) & Übersetzen des deutschen Abstracts auf Englisch \\
-    ChatGPT & 6. Implementierung & Generierung von Code \\
+    DeepL & Abstract & Übersetzen des deutschen Abstracts auf Englisch \\
+    ChatGPT & Einleitung (S.1) & Hilfe bei Formulierung \\
     Lorem & Ipsum & dolor \\
 \end{tabularx}
 
