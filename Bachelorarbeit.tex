@@ -64,6 +64,7 @@
 % Abbildungen
 \usepackage{floatflt}
 \usepackage{graphicx}
+\usepackage[format=plain]{caption}
 
 % Bibliografie
 \usepackage[nosectionbib]{apacite}
@@ -179,7 +180,7 @@ Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne An
 
 \textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. Eine masterlose Architektur hingegen braucht das alles nicht.
 
-\textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Alternativ dazu können Anpassungen auch von einer Management Node aus per SSH eingespielt werden.
+\textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Alternativ dazu können Anpassungen auch von einer Management Node aus per \gls{ssh} eingespielt werden.
 
 \textbf{Große Community vs. kleine Community:} Eine große Entwicklergemeinschaft bedeutet in der Regel bessere Dokumentation und damit schnellere Lösung von Problemen. Auch bereits fertige Module und Erweiterungen können die Arbeit erleichtern.
 
@@ -191,24 +192,51 @@ Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne An
 \begin{floatingfigure}[r]{0.38\textwidth}
   \vspace{-10pt}
   \includegraphics[width=0.38\textwidth]{Abbildungen/ansible.png}
-  \caption{Architektur von Ansible}
-  \label{fig:ansible_architektur}
-  \vspace{-10pt}
+  \caption{Architektur von Ansible (Eigene Darstellung)}
+  \label{fig:ansible-architektur}
 \end{floatingfigure}
 
-Ansible\footnote{\url{https://www.ansible.com/}} wurde 2012 von Michael DeHaan als Open-Source Projekt ins Leben gerufen und wurde dann in 2015 von Red Hat übernommen. Die Architektur von Ansible erfordert keine Agents. Die Management Node, also in der Regel der eigene Computer, führt Änderungen direkt per \gls{ssh} (Secure Shell) auf den Nodes durch. Diese werden in einem Host Inventory festgehalten und Anleitungen für die Konfiguration werden im \gls{yaml}-Format in so genanten Playbooks gespeichert \cite{meijer_ansible_2022}. WOHER DER NAME?
+Ansible\footnote{\url{https://www.ansible.com/}} ist ein Open-Source-Tool zur Automatisierung von Aufgaben in der IT-Infrastruktur, insbesondere in den Bereichen Softwarebereitstellung, Konfigurationsverwaltung und Deployment von Anwendungen. Die erste stabile Version wurde im Februar 2012 von Michael DeHaan veröffentlicht. Zur professionellen Weiterentwicklung und Vermarktung wurde zunächst die Firma Ansible, Inc. gegründet, welche im Jahr 2015 von Red Hat übernommen wurde \cite[S.~3]{sesto_ansible_2022}.
+
+Der Name stammt ursprünglich aus der Science-Fiction-Literatur. Ansible bezeichnet darin ein fiktives Kommunikationsgerät, welches Informationen schneller übertragen kann als mit Lichtgeschwindigkeit. Die eigentliche Idee stammt aus dem Roman Rocannon's World von Ursula K. Le Guin und wurde von weiteren Autoren wie Orson Scott Card im Roman Ender’s Game übernommen. Hier wurde Ansible allerdings genutzt, um Raumschiffe gleichzeitig über große Entfernungen zu steuern. Eine ideale Vorlage für Michael DeHaan, um das Konzept auf die Steuerung von großen Mengen von Servern auszuweiten \cite[S.~2]{hochstein_ansible_2017}.
+
+Die Einrichtung von Ansible erfordert nur wenige Schritte. Eine Installation ist ausschließlich auf dem System notwendig, von dem aus die Infrastruktur verwaltet werden soll. In Abbildung~\ref{fig:ansible-architektur} wird das System als \textit{Ansible Management Node} dargestellt. Die Architektur lässt sich demzufolge als Agentlos einordnen. Für den Betrieb ist zu beachten, dass eine funktionierende Python-Umgebung installiert sein muss. Die Bedienung erfolgt nach der Installation über die Kommandozeile \cite[S.~1-2]{hall_ansible_2015}.
+
+
+\subsubsection*{Inventory}
+
+Damit Ansible entfernte Systeme verwalten kann, braucht es eine \textit{Inventory}-Datei, in der alle Zielsysteme aufgelistet sind. Standardmäßig wird diese unter dem Pfad \texttt{/etc/ansible/hosts} abgespeichert. Mehrere Maschinen lassen sich zu Gruppen zusammenfassen und zusammen ansteuern. Dazu werden in eckigen Klammern zuerst Gruppen definiert und darunter jeweils in neuen Zeilen die Hostnamen der Zielsysteme. Zusätzlich lassen sich auch Zugangsdaten definieren, falls keine Public-Key-Authentifizierung eingerichtet ist. Die Kommunikation mit den Zielsystemen erfolgt über \gls{ssh} (Secure Shell). Dabei wird der auszuführende Code auf das Zielsystem übertragen und dort direkt ausgeführt \cite[S.~4-6]{hall_ansible_2015}.
+
+\subsubsection*{Playbooks}
+
+Die Konfiguration erfolgt über Playbooks, die aus einem oder mehreren Plays bestehen. Ein Play setzt sich aus Zielsystemen, Variablen und definierten Tasks zusammen. Auf diese Weise lässt sich festlegen, welche Konfigurationsschritte in welcher Reihenfolge auf welchen Zielsystemen ausgeführt werden sollen. Die Struktur eines Playbooks folgt dem \gls{yaml}-Format. Eine solche Datei beginnt mit drei Bindestrichen (\texttt{---}) und bildet Konfigurationen mithilfe von Schlüssel-Wert-Paaren und Listen ab. Durch Einrückungen wird die Hierarchie der Einträge dargestellt. Um ein Playbook abzuspielen wird der Befehl \texttt{ansible-playbook example.yml} verwendet \cite[S.~17-18]{hall_ansible_2015}.
+
+
+\subsubsection*{Module und Tasks}
+
+Um Aktionen auf den Zielsystemen vorzunehmen, stellt Ansible eine  Vielzahl von Modulen bereit. Beispiele dafür sind \textit{apt} um Pakete zu installieren oder zu löschen, \textit{service} um Dienste zu starten oder stoppen, \textit{copy} um Dateien abzulegen, \textit{file} um Dateiattribute zu bearbeiten,  oder \textit{template} um Dateien anhand einer Vorlage zu generieren \cite[S.~34]{hochstein_ansible_2017}.
+
+
+
+\subsubsection*{Rollen und Wiederverwendbarkeit}
+
+Zur besseren Strukturierung und Wiederverwendbarkeit lassen sich Rollen erstellen. Eine Rolle ist ein standardisiertes Verzeichnis, welches Dateien gruppiert. Im Playbook lässt sich eine Liste von Rollen angeben, die auf eine Gruppe von Hosts angewendet werden soll. Bei der Zuweisung der Rolle \textit{common} würde Ansible also beispielsweise versuchen die Tasks in \texttt{roles/common/tasks/main.yml} zu laden \cite[S.~66-68]{hall_ansible_2015}.
+
 
 
 \subsection{Puppet}
-\begin{floatingfigure}[r]{0.38\textwidth}
-  \vspace{-10pt}
-  \includegraphics[width=0.38\textwidth]{Abbildungen/puppet.png}
-  \caption{Architektur von Puppet}
-  \label{fig:puppet_architektur}
-  \vspace{-10pt}
-\end{floatingfigure}
+%\begin{floatingfigure}[r]{0.38\textwidth}
+%  \vspace{-10pt}
+%  \includegraphics[width=0.38\textwidth]{Abbildungen/puppet.png}
+%  \caption{Architektur von Puppet (Eigene Darstellung)}
+%  \label{fig:puppet_architektur}
+%\end{floatingfigure}
 
 Puppet\footnote{\url{https://puppet.com/}} existiert bereits seit 2005. Es verwendet eine eigene domänenspezifischen Sprache (\gls{dsl}) ähnlich mit \gls{json} für die Konfiguration und basiert auf einer Master-Agent-Architektur. Die Agents auf den Nodes werden standardmäßig alle 30 Minuten ausgeführt. Sie senden Facts an den Master und fragen den aktuellen Katalog an. Werden Ressourcen gefunden, die sich nicht im gewünschten Zustand befinden, dann werden entsprechend Änderungen vorgenommen. Zur Strukturierung verwendet Puppet Module, mit denen sich Setups in wiederverwendbare Einheiten gliedern lassen \cite{rhett_learning_2016}.
+
+\subsubsection*{Module}
+
+\subsubsection*{Master}
 
 \subsection{Nix}
 
@@ -217,6 +245,11 @@ NixOS\footnote{\url{https://nixos.org/}} wurde 2003 als Forschungsprojekt von Ee
 \begin{lstlisting}[caption={Systemaktualisierung in NixOS}]
 sudo nixos-rebuild switch
 \end{lstlisting}
+
+\subsubsection*{Nix Paketmanager}
+
+\subsubsection*{NixOS}
+
 
 \section{Verwandte Arbeiten}
 
