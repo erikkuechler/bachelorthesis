@@ -65,6 +65,7 @@
 \usepackage{floatflt}
 \usepackage{graphicx}
 \usepackage[format=plain]{caption}
+\usepackage{float}
 
 % Bibliografie
 \usepackage[nosectionbib]{apacite}
@@ -108,10 +109,39 @@
   name=LXC,
   description={Linux Containers - Virtualisierungstechnologie}
 }
+\newglossaryentry{saas}{
+  name=SaaS,
+  description={Software as a Service - Service Model}
+}
+\newglossaryentry{paas}{
+  name=PaaS,
+  description={Platform as a Service - Service Model}
+}
+\newglossaryentry{iaas}{
+  name=IaaS,
+  description={Infrastructure as a Service - Service Model}
+}
 
 \includepdf[pages=1]{Deckblatt.pdf}
-
 \pagenumbering{gobble}
+
+\chapter*{Abstract}
+
+\textbf{Deutsch} \\
+Hier kommt der deutsche Abstract hin. \\
+Zum Beispiel eine kurze Zusammenfassung deiner Arbeit auf Deutsch.
+
+\vspace{1em}
+
+\textbf{English} \\
+Here goes the English abstract. \\
+For example, a short summary of your work in English.
+
+\newpage
+
+\chapter*{Gender Erklärung}
+
+In dieser Bachelorarbeit wird aus Gründen der besseren Lesbarkeit die Sprachform des generischen Maskulinums verwendet. Gemeint sind damit selbstverständlich stets alle Geschlechter gleichermaßen. Die Wahl dieser Form dient ausschließlich der sprachlichen Vereinfachung und impliziert keinerlei Wertung. Sie soll niemanden ausschließen, sondern ist als geschlechtsunabhängige Formulierung zu verstehen.
 
 \newpage
 \tableofcontents
@@ -147,6 +177,27 @@ Die zentrale Forschungsfrage lautet:
 
 In diesem Kapitel werden die Grundlagen erklärt, die für das weitere Verständnis der Arbeit erforderlich sind. Dazu zählen zentrale Konzepte wie Virtualisierung, \gls{iac} sowie eine Einführung in die Funktionsweise der untersuchten Werkzeuge. Weiterhin werden vergleichbare Arbeiten mit ähnlichen Fragestellungen genauer beleuchtet.
 
+\section{Cloud Computing} 
+
+\citeA[S.~2]{mell_nist_2011} beschreiben Cloud Computing als ein Modell für den netzwerkbasierten Zugriff auf gemeinsam genutzte Rechenressourcen, die bedarfsgerecht und mit minimalem Verwaltungsaufwand bereitgestellt werden können. Dabei unterscheiden sie zwischen drei Servicemodellen: Software as a Service (\gls{saas}), Platform as a Service (\gls{paas}) und Infrastructure as a Service (\gls{iaas}).
+
+\begin{itemize} 
+	\item \textbf{Software as a Service (\gls{saas}):} Softwarelösungen werden vollständig von einem externen Anbieter betrieben und über das Internet zur Verfügung gestellt. Nutzer greifen in der Regel über den Webbrowser darauf zu. 
+	\item \textbf{Platform as a Service (\gls{paas}):} Entwickler erhalten eine vorgefertigte Umgebung, die sie für die Programmierung und den Betrieb von Anwendungen nutzen können. Die Infrastruktur wird dabei vom Anbieter verwaltet. 
+	\item \textbf{Infrastructure as a Service (\gls{iaas}):} Die IT-Infrastruktur selbst, beispielsweise virtuelle Server, Speicherplatz oder Netzwerke, wird direkt als Dienst an Nutzer bereitgestellt.
+\end{itemize}
+
+Es wird deutlich, dass die direkte Verwaltung von Infrastruktur, die den Schwerpunkt dieser Arbeit bildet, nicht ausschließlich den Anbietern obliegt. Auch Nutzer übernehmen diese Aufgabe, insbesondere im Rahmen des \gls{iaas}-Modells.
+
+Moderne Anwendungen in der Cloud folgen zunehmend dem \textit{Cloud-Native}-Paradigma. Anwendungen werden dabei oft so gestaltet, dass sie Best Practices wie Containerisierung folgen und im globalen Maßstab flexibel mit tausenden gleichzeitigen Nutzern skalierbar sind \cite[S.~17-19]{gannon_cloudnative_2017}.
+
+
+!!! In IaaS-Umgebungen erfolgt der Zugriff auf virtuelle Maschinen typischerweise über das SSH-Protokoll. Um diesen Zugriff sicher und automatisiert zu gestalten, hat sich die Public-Key-Authentifizierung etabliert. Dabei wird auf den Zielsystemen ein öffentlicher Schlüssel hinterlegt, der mit einem privaten Schlüssel auf dem Verwaltungssystem korrespondiert. Diese Methode erlaubt eine passwortlose und dennoch abgesicherte Verbindung und bildet die Grundlage für viele Automatisierungsansätze. !!!
+
+
+
+
+
 \section{Virtualisierung}
 
 Virtualisierung ist ein technisches Verfahren, bei dem es darum geht physische Computerressourcen virtuell aufzuteilen. Jede dieser Umgebungen verhält sich wie ein eigenes System. Das Ziel ist, mehrere Betriebssysteme oder Anwendungen unabhängig voneinander auf derselben Hardware auszuführen \cite[S.~1]{chiueh_survey_2005}.
@@ -164,7 +215,7 @@ Kief Morris definiert \gls{iac} als Konzept zur Automatisierung von IT-Infrastru
 \begin{quote} Infrastructure as code is an approach to infrastructure automation based on practices from software development. It emphasizes consistent, repeatable routines for provisioning and changing systems and their configuration. \cite[S.~5]{morris_infrastructure_2016}
 \end{quote} 
 
-Bevor IaC sich etablierte, mussten Administratoren Server und Infrastrukturkomponenten von Hand einrichten. Die Angst vor unbeabsichtigten Änderungen, Systemausfällen oder dem Ausfall von Schlüsselpersonen mit exklusivem Wissen war weit verbreitet \cite[S.~6]{brikman_terraform_2019}.
+Bevor \gls{iac} sich etablierte, mussten Administratoren Server und Infrastrukturkomponenten von Hand einrichten. Die Angst vor unbeabsichtigten Änderungen, Systemausfällen oder dem Ausfall von Schlüsselpersonen mit exklusivem Wissen war weit verbreitet \cite[S.~6]{brikman_terraform_2019}.
 
 Softwareanwendungen wurden früher meist als monolithische Einheiten in einer einheitlichen Umgebung betrieben. Moderne und internetbasierte Systeme bestehen heute aus einer Vielzahl voneinander abhängiger Komponenten. Diese lassen sich nicht mehr zentral und manuell verwalten. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz \cite[S.~86-87]{spinellis_dont_2012}.
 
@@ -225,18 +276,33 @@ Zur besseren Strukturierung und Wiederverwendbarkeit lassen sich Rollen erstelle
 
 
 \subsection{Puppet}
-%\begin{floatingfigure}[r]{0.38\textwidth}
-%  \vspace{-10pt}
-%  \includegraphics[width=0.38\textwidth]{Abbildungen/puppet.png}
-%  \caption{Architektur von Puppet (Eigene Darstellung)}
-%  \label{fig:puppet_architektur}
-%\end{floatingfigure}
+\begin{floatingfigure}[r]{0.38\textwidth}
+  \vspace{-15pt}
+  \includegraphics[width=0.38\textwidth]{Abbildungen/puppet.png}
+  \caption{Architektur von Puppet (Eigene Darstellung)}
+  \label{fig:puppet-architektur}
+\end{floatingfigure}
 
-Puppet\footnote{\url{https://puppet.com/}} existiert bereits seit 2005. Es verwendet eine eigene domänenspezifischen Sprache (\gls{dsl}) ähnlich mit \gls{json} für die Konfiguration und basiert auf einer Master-Agent-Architektur. Die Agents auf den Nodes werden standardmäßig alle 30 Minuten ausgeführt. Sie senden Facts an den Master und fragen den aktuellen Katalog an. Werden Ressourcen gefunden, die sich nicht im gewünschten Zustand befinden, dann werden entsprechend Änderungen vorgenommen. Zur Strukturierung verwendet Puppet Module, mit denen sich Setups in wiederverwendbare Einheiten gliedern lassen \cite{rhett_learning_2016}.
+Puppet\footnote{\url{https://www.puppet.com/}} existiert bereits seit 2005. Die Entwicklung begann durch Luke Kanies in der Programmiersprache Ruby. Heute wird die Software von seiner Firma Puppet Labs betreut. Neben der quelloffenen Version gibt es auch eine kommerzielle Variante namens Puppet Enterprise. Wie andere Werkzeuge im Bereich des Konfigurationsmanagements ermöglicht Puppet die zentrale Verwaltung von Systemkonfigurationen. Ziel ist es, den gewünschten Zustand der Systeme zu definieren und automatisiert durchzusetzen \cite[S.~222]{frank_puppet_2017}.
 
-\subsubsection*{Module}
+Wie in Abbildung~\ref{fig:puppet-architektur} ersichtlich, senden Agents von den Nodes aus sogenannte Facts an den Puppet-Master und bekommen einen Katalog zurück. Dies geschieht über das Hilfsprogramm Facter, welches Daten über den aktuellen Zustand das Systems sammelt. Erhält der Master eine solche Anfrage, durchsucht er seine Manifests nach Ressourcen, die auf der spezifischen Node angewendet werden sollen. Daraus wird ein Katalog der gewünschten Einstellungen gebaut und an die Node zurückgeschickt, wo der Agent sie umsetzt. Standardmäßig starten Agents alle 30 Minuten eine Abfrage. Dieser Prozess heißt Catalog Compilation \cite[S.~224-227]{frank_puppet_2017}.
 
-\subsubsection*{Master}
+\subsubsection*{Manifeste und Ressourcen}
+
+Ein zentrales Element in Puppet sind sogenannte Manifests. Dabei handelt es sich um Textdateien mit der Endung \texttt{.pp}, die in der Puppet-eigenen domänenspezifischen Sprache (\gls{dsl}) geschrieben werden. Darin wird anhand Ressourcen beschreiben, wie ein System konfiguriert werden soll. Beispiele für Ressourcen sind Benutzer, Dateien, Dienste oder Pakete. Sie legen fest, ob diese Elemente vorhanden sein sollen und in welchem Zustand sie sich befinden müssen. Das Schreiben von Manifests ist damit essenziell für die Definition von Konfigurationsrichtlinien. Attribute innerhalb der Ressourcen werden im Stil anderer Skriptsprachen wie Ruby oder PHP mit der sogenannten Hash Rocket (\texttt{=>}) zugewiesen \cite[S.~37–38]{rhett_learning_2016}.
+
+\subsubsection*{Module und Klassem}
+
+Module in Puppet dienen der strukturierten Organisation und Wiederverwendung von Konfigurationscode. Gut gestaltete Module fassen ihre Inhalte in einem eigenen Namensraum zusammen und enthalten Manifests, mit denen sich beispielsweise Software installieren, konfigurieren oder entfernen lässt. Sie bestehen aus Puppet-Code, Dateien, Templates und weiteren Elementen die gemeinsam eine bestimmte Funktion oder Komponente abbilden, wie zum Beispiel einen Webserver. Durch die klare Trennung lassen sich Module einfach weitergeben und in verschiedenen Projekten oder Teams nutzen \cite[S.~123]{rhett_learning_2016}.
+
+Ein zentrales Element jedes Moduls ist die Datei \texttt{init.pp}, in der die Hauptklasse des Moduls definiert wird. Diese Klasse stellt den Einstiegspunkt dar und bildet die Basis für mögliche Unterklassen. Puppet folgt dabei einer festen Namenskonvention. Wird beispielsweise die Klasse \texttt{base::subitem} verwendet, erwartet Puppet die zugehörige Definition in der Datei \texttt{manifests/subitem.pp} \cite[S.~634]{frank_puppet_2017}.
+
+\subsubsection*{Hieradata}
+
+Puppet nutzt für die Trennung von Code und Konfigurationsdaten Hiera. Dabei handelt es sich um ein Key-Value-Store, das es ermöglicht, Konfigurationswerte abhängig von Umgebung, Node oder anderen Kriterien bereitzustellen. Dies erlaubt eine flexible und wiederverwendbare Gestaltung von Modulen, da dieselben Manifeste durch unterschiedliche Datenquellen angepasst werden können. Innerhalb eines Manifests können diese Daten mit der Funktion \texttt{lookup()} dynamisch referenziert werden \cite[S.~127-134]{rhett_learning_2016}.
+
+
+
 
 \subsection{Nix}
 
@@ -335,6 +401,7 @@ Als zweites möchte ich etwas sinnloses schreiben.
     \hline
     DeepL & Abstract & Übersetzen des deutschen Abstracts auf Englisch \\
     ChatGPT & Einleitung (S.1) & Hilfe bei Formulierung \\
+    ChatGPT & Fachliche Grundlagen & Zusammenfassung von Quellen \\
     Lorem & Ipsum & dolor \\
 \end{tabularx}
 
