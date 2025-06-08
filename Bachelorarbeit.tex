@@ -175,7 +175,7 @@ Die zentrale Forschungsfrage lautet:
 
 \chapter{Fachliche Grundlagen}
 
-In diesem Kapitel werden die Grundlagen erklärt, die für das weitere Verständnis der Arbeit erforderlich sind. Dazu zählen zentrale Konzepte wie Virtualisierung, \gls{iac} sowie eine Einführung in die Funktionsweise der untersuchten Werkzeuge. Weiterhin werden vergleichbare Arbeiten mit ähnlichen Fragestellungen genauer beleuchtet.
+In diesem Kapitel werden die Grundlagen erklärt, die für das weitere Verständnis der Arbeit erforderlich sind. Dazu zählen zentrale Konzepte wie die Cloud, Virtualisierung, \gls{iac} sowie eine Einführung in die Funktionsweise der untersuchten Werkzeuge. Weiterhin werden vergleichbare Arbeiten mit ähnlichen Fragestellungen genauer beleuchtet.
 
 \section{Cloud Computing} 
 
@@ -191,11 +191,7 @@ Es wird deutlich, dass die direkte Verwaltung von Infrastruktur, die den Schwerp
 
 Moderne Anwendungen in der Cloud folgen zunehmend dem \textit{Cloud-Native}-Paradigma. Anwendungen werden dabei oft so gestaltet, dass sie Best Practices wie Containerisierung folgen und im globalen Maßstab flexibel mit tausenden gleichzeitigen Nutzern skalierbar sind \cite[S.~17-19]{gannon_cloudnative_2017}.
 
-
-!!! In IaaS-Umgebungen erfolgt der Zugriff auf virtuelle Maschinen typischerweise über das SSH-Protokoll. Um diesen Zugriff sicher und automatisiert zu gestalten, hat sich die Public-Key-Authentifizierung etabliert. Dabei wird auf den Zielsystemen ein öffentlicher Schlüssel hinterlegt, der mit einem privaten Schlüssel auf dem Verwaltungssystem korrespondiert. Diese Methode erlaubt eine passwortlose und dennoch abgesicherte Verbindung und bildet die Grundlage für viele Automatisierungsansätze. !!!
-
-
-
+Ein Großteil von Cloud-Infrastrukturen wird über das Secure Shell (\gls{ssh})-Protokoll verwaltet, welches sich als Standard für den Zugriff auf Unix-/Linux-Server etabliert hat. Dabei kommt insbesondere die Public-Key-Authentifizierung zum Einsatz, bei der kryptografische Schlüssel verwendet werden. Dabei wird auf den Zielsystemen ein öffentlicher Schlüssel hinterlegt, der mit einem privaten Schlüssel auf dem Verwaltungssystem korrespondiert. Diese Methode erlaubt nicht nur passwortlosen Zugriff, sondern ermöglicht auch automatisierte Verbindungen zwischen Systemen, etwa für Konfigurationsmanagement, Backup-Prozesse oder Softwareverteilung \cite[S.~1-4]{ylonen_ssh_2019}. 
 
 
 \section{Virtualisierung}
@@ -221,7 +217,7 @@ Softwareanwendungen wurden früher meist als monolithische Einheiten in einer ei
 
 Dadurch ergeben sich viele Vorteile. Die Definitionen von Infrastruktur lassen sich teamübergreifend weitergeben, reproduzierbar testen und in Versionskontrollsystemen verwalten \cite[S.~97]{ebert_devops_2016}.
 
-Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne Ansätze dargestellt.
+Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne Ansätze dargestellt:
 
 \textbf{Konfigurationsmanagement vs. Provisionierung:} Es handelt sich um zwei verschiedene Phasen des Deployments, für die ein Tool spezifisch entwickelt worden sein kann. Provisionierung beschreibt die Erstellung eines neuen Systems. Erst danach kann die Konfiguration vorgenommen werden.
 
@@ -239,15 +235,33 @@ Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne An
 
 \section{Einführung in die Automatisierungstools}
 
+Es lassen sich generell nach \citeA[S.~24-35]{brikman_terraform_2019} die folgenden 5 Kategorien von Automatisierungstools unterscheiden:
+
+\begin{itemize}
+	\item \textbf{Ad-hoc-Skripte:} Einfache, individuell erstellte Skripte (z.\,B. in Bash oder Python), mit denen man einzelne Aufgaben automatisiert. Schnell umsetzbar, bei wachsender Komplexität jedoch schwer zu strukturieren.
+	
+	\item \textbf{Konfigurationsmanagement-Tools:} Werkzeuge wie Ansible, Puppet oder Chef, die genutzt werden, um Software auf bestehenden Servern zu installieren und zu verwalten. Sie bieten strukturierte, wiederverwendbare Automatisierungslösungen.
+	
+	\item \textbf{Server-Templating-Tools:} Tools wie Docker, mit denen vollständige Abbilder von Servern erstellt werden. Diese Images enthalten Betriebssystem, Software und Konfiguration und können auf beliebig vielen Systemen ausgerollt werden.
+	
+	\item \textbf{Orchestrierungstools:} Werkzeuge wie Kubernetes, die für die Verwaltung laufender Systeme zuständig sind. Sie ermöglichen Funktionen wie automatische Skalierung, Lastverteilung, Service Discovery und Selbstheilung.
+	
+	\item \textbf{Provisioning-Tools:} Tools wie Terraform oder CloudFormation, die zur Erstellung und Verwaltung der Infrastruktur selbst verwendet werden. Dazu zählen virtuelle Server, Netzwerke, Datenbanken und weitere Infrastrukturkomponenten.
+\end{itemize}
+
+Diese Arbeit konzentriert sich spezifisch auf Konfigurationsmanagement und vergleicht Ansible, Puppet und Nix.
+
+\newpage
 \subsection{Ansible}
-\begin{floatingfigure}[r]{0.38\textwidth}
-  \vspace{-10pt}
+
+Ansible\footnote{\url{https://www.ansible.com/}} ist ein Open-Source-Tool zur Automatisierung von Aufgaben in der IT-Infrastruktur, insbesondere in den Bereichen Softwarebereitstellung, Konfigurationsverwaltung und Deployment von Anwendungen. Die erste stabile Version wurde im Februar 2012 von Michael DeHaan veröffentlicht. Zur professionellen Weiterentwicklung und Vermarktung wurde zunächst die Firma Ansible, Inc. gegründet, welche im Jahr 2015 von Red Hat übernommen wurde \cite[S.~3]{sesto_ansible_2022}.
+
+\begin{figure}[H]
+  \centering
   \includegraphics[width=0.38\textwidth]{Abbildungen/ansible.png}
   \caption{Architektur von Ansible (Eigene Darstellung)}
   \label{fig:ansible-architektur}
-\end{floatingfigure}
-
-Ansible\footnote{\url{https://www.ansible.com/}} ist ein Open-Source-Tool zur Automatisierung von Aufgaben in der IT-Infrastruktur, insbesondere in den Bereichen Softwarebereitstellung, Konfigurationsverwaltung und Deployment von Anwendungen. Die erste stabile Version wurde im Februar 2012 von Michael DeHaan veröffentlicht. Zur professionellen Weiterentwicklung und Vermarktung wurde zunächst die Firma Ansible, Inc. gegründet, welche im Jahr 2015 von Red Hat übernommen wurde \cite[S.~3]{sesto_ansible_2022}.
+\end{figure}
 
 Der Name stammt ursprünglich aus der Science-Fiction-Literatur. Ansible bezeichnet darin ein fiktives Kommunikationsgerät, welches Informationen schneller übertragen kann als mit Lichtgeschwindigkeit. Die eigentliche Idee stammt aus dem Roman Rocannon's World von Ursula K. Le Guin und wurde von weiteren Autoren wie Orson Scott Card im Roman Ender’s Game übernommen. Hier wurde Ansible allerdings genutzt, um Raumschiffe gleichzeitig über große Entfernungen zu steuern. Eine ideale Vorlage für Michael DeHaan, um das Konzept auf die Steuerung von großen Mengen von Servern auszuweiten \cite[S.~2]{hochstein_ansible_2017}.
 
@@ -273,17 +287,17 @@ Um Aktionen auf den Zielsystemen vorzunehmen, stellt Ansible eine  Vielzahl von 
 
 Zur besseren Strukturierung und Wiederverwendbarkeit lassen sich Rollen erstellen. Eine Rolle ist ein standardisiertes Verzeichnis, welches Dateien gruppiert. Im Playbook lässt sich eine Liste von Rollen angeben, die auf eine Gruppe von Hosts angewendet werden soll. Bei der Zuweisung der Rolle \textit{common} würde Ansible also beispielsweise versuchen die Tasks in \texttt{roles/common/tasks/main.yml} zu laden \cite[S.~66-68]{hall_ansible_2015}.
 
-
-
+\newpage
 \subsection{Puppet}
-\begin{floatingfigure}[r]{0.38\textwidth}
-  \vspace{-15pt}
+
+Puppet\footnote{\url{https://www.puppet.com/}} existiert bereits seit 2005. Die Entwicklung begann durch Luke Kanies in der Programmiersprache Ruby. Heute wird die Software von seiner Firma Puppet Labs betreut. Neben der quelloffenen Version gibt es auch eine kommerzielle Variante namens Puppet Enterprise. Wie andere Werkzeuge im Bereich des Konfigurationsmanagements ermöglicht Puppet die zentrale Verwaltung von Systemkonfigurationen. Ziel ist es, den gewünschten Zustand der Systeme zu definieren und automatisiert durchzusetzen \cite[S.~222]{frank_puppet_2017}.
+
+\begin{figure}[H]
+  \centering
   \includegraphics[width=0.38\textwidth]{Abbildungen/puppet.png}
   \caption{Architektur von Puppet (Eigene Darstellung)}
   \label{fig:puppet-architektur}
-\end{floatingfigure}
-
-Puppet\footnote{\url{https://www.puppet.com/}} existiert bereits seit 2005. Die Entwicklung begann durch Luke Kanies in der Programmiersprache Ruby. Heute wird die Software von seiner Firma Puppet Labs betreut. Neben der quelloffenen Version gibt es auch eine kommerzielle Variante namens Puppet Enterprise. Wie andere Werkzeuge im Bereich des Konfigurationsmanagements ermöglicht Puppet die zentrale Verwaltung von Systemkonfigurationen. Ziel ist es, den gewünschten Zustand der Systeme zu definieren und automatisiert durchzusetzen \cite[S.~222]{frank_puppet_2017}.
+\end{figure}
 
 Wie in Abbildung~\ref{fig:puppet-architektur} ersichtlich, senden Agents von den Nodes aus sogenannte Facts an den Puppet-Master und bekommen einen Katalog zurück. Dies geschieht über das Hilfsprogramm Facter, welches Daten über den aktuellen Zustand das Systems sammelt. Erhält der Master eine solche Anfrage, durchsucht er seine Manifests nach Ressourcen, die auf der spezifischen Node angewendet werden sollen. Daraus wird ein Katalog der gewünschten Einstellungen gebaut und an die Node zurückgeschickt, wo der Agent sie umsetzt. Standardmäßig starten Agents alle 30 Minuten eine Abfrage. Dieser Prozess heißt Catalog Compilation \cite[S.~224-227]{frank_puppet_2017}.
 
@@ -297,13 +311,16 @@ Module in Puppet dienen der strukturierten Organisation und Wiederverwendung von
 
 Ein zentrales Element jedes Moduls ist die Datei \texttt{init.pp}, in der die Hauptklasse des Moduls definiert wird. Diese Klasse stellt den Einstiegspunkt dar und bildet die Basis für mögliche Unterklassen. Puppet folgt dabei einer festen Namenskonvention. Wird beispielsweise die Klasse \texttt{base::subitem} verwendet, erwartet Puppet die zugehörige Definition in der Datei \texttt{manifests/subitem.pp} \cite[S.~634]{frank_puppet_2017}.
 
+\subsubsection*{Environments}
+
+Puppet unterstützt sogenannte Environments, mit denen sich unterschiedliche Kataloge für verschiedene Systemgruppen bereitstellen lassen. Dies ist besonders in größeren Projekten hilfreich, etwa um Änderungen zunächst in einer Testumgebung zu prüfen. Die Standardumgebung production wird automatisch bei der Installation angelegt. Weitere Environments können manuell angelegt werden, indem entsprechende Verzeichnisse für Manifests, Module und Hiera-Daten erstellt werden \cite[S.~125–126]{rhett_learning_2016}.
+
 \subsubsection*{Hieradata}
 
 Puppet nutzt für die Trennung von Code und Konfigurationsdaten Hiera. Dabei handelt es sich um ein Key-Value-Store, das es ermöglicht, Konfigurationswerte abhängig von Umgebung, Node oder anderen Kriterien bereitzustellen. Dies erlaubt eine flexible und wiederverwendbare Gestaltung von Modulen, da dieselben Manifeste durch unterschiedliche Datenquellen angepasst werden können. Innerhalb eines Manifests können diese Daten mit der Funktion \texttt{lookup()} dynamisch referenziert werden \cite[S.~127-134]{rhett_learning_2016}.
 
 
-
-
+\newpage
 \subsection{Nix}
 
 NixOS\footnote{\url{https://nixos.org/}} wurde 2003 als Forschungsprojekt von Eelco Dolstra entworfen und ist heute eine eigene Linux-Distribution, die auf dem Nix-Paketmanager basiert. Anstelle des üblichen zustandsorientierten Ansatzes wird auf eine rein funktionale Systemkonfiguration über eine Datei \texttt{configuration.nix} gesetzt. Statt manueller Änderungen am System wird die Datei entsprechend bearbeitet und dann per Befehl angewendet \cite{dolstra_nixos_2008}. 
@@ -316,7 +333,7 @@ sudo nixos-rebuild switch
 
 \subsubsection*{NixOS}
 
-
+\newpage
 \section{Verwandte Arbeiten}
 
 Evaluationen von Tools zur Automatisierung von Infrastruktur wurden bereits aus unterschiedlichen Blickwinkeln durchgeführt.
