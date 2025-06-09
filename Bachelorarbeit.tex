@@ -254,7 +254,7 @@ Diese Arbeit konzentriert sich spezifisch auf Konfigurationsmanagement und vergl
 \newpage
 \subsection{Ansible}
 
-Ansible\footnote{\url{https://www.ansible.com/}} ist ein Open-Source-Tool zur Automatisierung von Aufgaben in der IT-Infrastruktur, insbesondere in den Bereichen Softwarebereitstellung, Konfigurationsverwaltung und Deployment von Anwendungen. Die erste stabile Version wurde im Februar 2012 von Michael DeHaan veröffentlicht. Zur professionellen Weiterentwicklung und Vermarktung wurde zunächst die Firma Ansible, Inc. gegründet, welche im Jahr 2015 von Red Hat übernommen wurde \cite[S.~3]{sesto_ansible_2022}.
+Ansible\footnote{\url{https://www.ansible.com/}} ist ein Open-Source Tool zur Automatisierung von Aufgaben in der IT-Infrastruktur, insbesondere in den Bereichen Softwarebereitstellung, Konfigurationsverwaltung und Deployment von Anwendungen. Die erste stabile Version wurde im Februar 2012 von Michael DeHaan veröffentlicht. Zur professionellen Weiterentwicklung und Vermarktung wurde zunächst die Firma Ansible, Inc. gegründet, welche im Jahr 2015 von Red Hat übernommen wurde \cite[S.~3]{sesto_ansible_2022}.
 
 \begin{figure}[H]
   \centering
@@ -305,7 +305,7 @@ Wie in Abbildung~\ref{fig:puppet-architektur} ersichtlich, senden Agents von den
 
 Ein zentrales Element in Puppet sind sogenannte Manifests. Dabei handelt es sich um Textdateien mit der Endung \texttt{.pp}, die in der Puppet-eigenen domänenspezifischen Sprache (\gls{dsl}) geschrieben werden. Darin wird anhand Ressourcen beschreiben, wie ein System konfiguriert werden soll. Beispiele für Ressourcen sind Benutzer, Dateien, Dienste oder Pakete. Sie legen fest, ob diese Elemente vorhanden sein sollen und in welchem Zustand sie sich befinden müssen. Das Schreiben von Manifests ist damit essenziell für die Definition von Konfigurationsrichtlinien. Attribute innerhalb der Ressourcen werden im Stil anderer Skriptsprachen wie Ruby oder PHP mit der sogenannten Hash Rocket (\texttt{=>}) zugewiesen \cite[S.~37–38]{rhett_learning_2016}.
 
-\subsubsection*{Module und Klassem}
+\subsubsection*{Module und Klassen}
 
 Module in Puppet dienen der strukturierten Organisation und Wiederverwendung von Konfigurationscode. Gut gestaltete Module fassen ihre Inhalte in einem eigenen Namensraum zusammen und enthalten Manifests, mit denen sich beispielsweise Software installieren, konfigurieren oder entfernen lässt. Sie bestehen aus Puppet-Code, Dateien, Templates und weiteren Elementen die gemeinsam eine bestimmte Funktion oder Komponente abbilden, wie zum Beispiel einen Webserver. Durch die klare Trennung lassen sich Module einfach weitergeben und in verschiedenen Projekten oder Teams nutzen \cite[S.~123]{rhett_learning_2016}.
 
@@ -323,15 +323,18 @@ Puppet nutzt für die Trennung von Code und Konfigurationsdaten Hiera. Dabei han
 \newpage
 \subsection{Nix}
 
-NixOS\footnote{\url{https://nixos.org/}} wurde 2003 als Forschungsprojekt von Eelco Dolstra entworfen und ist heute eine eigene Linux-Distribution, die auf dem Nix-Paketmanager basiert. Anstelle des üblichen zustandsorientierten Ansatzes wird auf eine rein funktionale Systemkonfiguration über eine Datei \texttt{configuration.nix} gesetzt. Statt manueller Änderungen am System wird die Datei entsprechend bearbeitet und dann per Befehl angewendet \cite{dolstra_nixos_2008}. 
+\citeA{dolstra_nixos_2008} beschreiben mit Nix ein innovatives Werkzeug zur Verwaltung von Software und Systemkonfigurationen, welches auf einen rein funktionalen Ansatz basiert. Es besteht aus zwei zentralen Komponenten: dem Nix-Paketmanager und dem darauf aufbauenden Betriebssystem NixOS.
 
-\begin{lstlisting}[caption={Systemaktualisierung in NixOS}]
-sudo nixos-rebuild switch
-\end{lstlisting}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.38\textwidth]{Abbildungen/nix.png}
+  \caption{Architektur von NixOS (Eigene Darstellung)}
+  \label{fig:nixos-architektur}
+\end{figure}
 
-\subsubsection*{Nix Paketmanager}
+Der Paketmanager Nix basiert auf einem deklarativen und deterministischen Prinzip der Softwareverwaltung. Jeder Build wird als reine Funktion betrachtet, deren Ergebnis ausschließlich von den übergebenen Eingaben, wie Quelltext, Konfigurationen und Abhängigkeiten bestimmt werden. Dieser funktionale Ansatz verhindert typische Nebenwirkungen herkömmlicher Paketmanager, etwa inkonsistente Systemzustände oder verdeckte Abhängigkeiten. Alle Pakete werden im Verzeichnis \texttt{/nix/store} abgelegt, wobei jeder Speicherpfad einen Hashwert enthält, der die zugrunde liegenden Build-Parameter eindeutig kodiert. Dadurch ist es möglich, unterschiedliche Versionen desselben Programms parallel zu behalten, ohne dass sie sich gegenseitig beeinflussen. Zudem lassen sich Pakete gezielt referenzieren, gemeinsam nutzen oder wiederherstellen, indem man einfach den jeweiligen Pfad verwendet \cite[S.~367-372]{dolstra_nixos_2008}.
 
-\subsubsection*{NixOS}
+NixOS ist eine auf dem Nix Paketmanager basierende Linux-Distribution, die ein vollständig deklaratives Betriebssystemmodell realisiert. Die gesamte Systemkonfiguration, vom Kernel über Dienste bis hin zu Benutzerkonten, wird in einer einzigen Konfigurationsdatei beschrieben. Abbildung~\ref{fig:nixos-architektur} zeigt, wie die Datei \texttt{configuration.nix} den gewünschten Zustand des Systems festlegt. Änderungen an dieser Datei werden mit dem Befehl \texttt{nixos-rebuild switch} umgesetzt, der eine neue Systemgeneration erstellt. Anstatt das aktive System zu verändern, verwaltet NixOS die Zustände über den Bootloader. Dadurch kann jederzeit auf eine frühere Generation zurückgewechselt werden. Dieses System ermöglicht nicht nur einfache Rollbacks, sondern auch reproduzierbare Konfigurationen \cite[S.~373-378]{dolstra_nixos_2008}.
 
 \newpage
 \section{Verwandte Arbeiten}
@@ -386,6 +389,10 @@ Beginnen Sie einfach mit dem Schreiben Ihres Dokuments und verwenden Sie die Sch
       apt:
         name: cowsay
         state: present
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Systemaktualisierung in NixOS}]
+sudo nixos-rebuild switch
 \end{lstlisting}
 
 Das Framework AngularJS wird intensiv verwendet. \cite{angularjs-dev-guide}
