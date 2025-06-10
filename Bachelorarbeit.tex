@@ -313,7 +313,7 @@ Ein zentrales Element jedes Moduls ist die Datei \texttt{init.pp}, in der die Ha
 
 \subsubsection*{Environments}
 
-Puppet unterstützt sogenannte Environments, mit denen sich unterschiedliche Kataloge für verschiedene Systemgruppen bereitstellen lassen. Dies ist besonders in größeren Projekten hilfreich, etwa um Änderungen zunächst in einer Testumgebung zu prüfen. Die Standardumgebung production wird automatisch bei der Installation angelegt. Weitere Environments können manuell angelegt werden, indem entsprechende Verzeichnisse für Manifests, Module und Hiera-Daten erstellt werden \cite[S.~125–126]{rhett_learning_2016}.
+Puppet unterstützt sogenannte Environments, mit denen sich unterschiedliche Kataloge für verschiedene Systemgruppen bereitstellen lassen. Dies ist besonders in größeren Projekten hilfreich, etwa um Änderungen zunächst in einer Testumgebung zu prüfen. Die Standardumgebung production wird automatisch bei der Installation angelegt. Weitere Environments können manuell angelegt werden, indem entsprechende Verzeichnisse für Manifests, Module und Hiera-Daten erstellt werden \cite[S.~125–126]{rhett_learning_2016}.
 
 \subsubsection*{Hieradata}
 
@@ -348,8 +348,58 @@ Evaluationen von Tools zur Automatisierung von Infrastruktur wurden bereits aus 
 Auch \citeA{ozel_infrastructure_2020} präsentieren in ihrer Arbeit eine Entscheidungshilfe zur Auswahl eines passenden Tools. Dazu wurden 6 Monate lang in einem multinationalen Versicherungsunternehmen Beobachtungen dokumentiert sowie Interviews durchgeführt. Als Ergebnis der Analyse wurden acht Kriterien herausgearbeitet, darunter etwa die Unterscheidung zwischen Konfigurationsmanagement und Orchestrierung, wandelbarer und unwandelbarer Infrastruktur, deklarativer und prozeduraler Sprache, sowie agentenbasierte vs. agentenlose und Master- vs. masterlose Architekturen. Ergänzt wird die Analyse durch Aspekte wie Cloud-Nativität, Open-Source-Status und die Größe der Community. Diese Kriterien sollen bei der Entscheidung helfen. Zudem wird betont, dass weitere Forschung auf diesem Gebiet wünschenswert ist.
 
 \chapter{Methoden}
+
+Dieses Kapitel beschreibt die methodische Vorgehensweise der Arbeit. Ziel ist es, eine vergleichbare und nachvollziehbare Grundlage für die Evaluation der drei ausgewählten Automatisierungstools Ansible, Puppet und Nix zu schaffen. Dazu werden konkrete Anwendungsfälle (Use Cases) definiert, die exemplarisch typische Aufgaben im Infrastrukturmanagement abbilden. Anschließend wird die Messmethodik vorgestellt, mit der die Bewertung der Tools entlang der Kriterien Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch erfolgt.
+
 \section{Auswahl und Beschreibung der Use Cases}
+
+Zur praxisnahen Untersuchung der Tools wurden drei Use Cases entwickelt, die aufeinander aufbauen und typische Anforderungen an moderne Infrastruktur-Automatisierung abdecken. Die Use Cases sind so gestaltet, dass sie einerseits realitätsnahe Szenarien abbilden und andererseits durch ihren modularen Aufbau eine schrittweise Skalierung der Komplexität ermöglichen.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Abbildungen/versuchsaufbau.png}
+  \caption{Versuchsaufbau (Eigene Darstellung)}
+  \label{fig:versuchsaufbau}
+\end{figure}
+
+\subsubsection*{Use Case 1: Statischer Webserver}
+
+Im ersten Anwendungsfall soll auf einem Server ein statischer Webserver eingerichtet werden. Dieser stellt eine einfache HTML-Seite bereit. Ziel ist es, grundlegende Fähigkeiten wie das Installieren von Paketen, Anlegen von Dateien und Starten von Diensten zu testen. Der Fokus liegt hier auf einem einfachen Setup für den Start.
+
+\subsubsection*{Use Case 2: Integration von Datenbank}
+
+Der zweite Use Case erweitert das erste Szenario um eine dynamische Komponente. Die Webseite soll zu einem Gästebuch werden, dass über PHP mit einer Datenbank kommuniziert. Neben der Installation und Konfiguration mehrerer Dienste müssen diese auch korrekt miteinander verknüpft werden (z.\,B. Konfiguration von Zugangsdaten). Dieser Anwendungsfall prüft, wie gut die Tools mit komplexeren Abhängigkeiten umgehen.
+
+\subsubsection*{Use Case 3: Skalierung mit Load Balancer}
+
+Im dritten Use Case wird das System skaliert. Mehrere Instanzen des Webservers sollen bereitgestellt und über den Load Balancer HAProxy angesteuert werden. Dieser Anwendungsfall verlangt die Konfiguration verteilter Systeme und das Management dynamischer Umgebungen. Er erlaubt Rückschlüsse auf Skalierbarkeit, Wiederverwendbarkeit und Komplexität bei wachsender Infrastrukturgröße.
+
 \section{Messmethodik}
+
+Die Bewertung der Tools erfolgt entlang von vier Kriterien. Diese sind Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch.
+
+\subsubsection*{Zeiteffizienz}
+
+Die Zeiteffizienz wird in drei Phasen unterteilt:
+
+\begin{itemize}
+    \item \textbf{Initiale Einrichtung:} Grundkonfiguration des Tools und der Erstellung einer minimalen lauffähigen Umgebung.
+    \item \textbf{Implementierung und Änderungen:} Umsetzung und Anpassung der Use Cases (z.\,B. Feature-Erweiterungen).
+    \item \textbf{Skalierung (Hinzufügen von Nodes):} Erweiterung der bestehenden Umgebung um zusätzliche Knoten.
+\end{itemize}
+
+\subsubsection*{Benutzerfreundlichkeit}
+
+Zur Einschätzung der Benutzerfreundlichkeit wird die Menge und Komplexität des Codes analysiert.
+
+\subsubsection*{Wartbarkeit}
+
+Die Wartbarkeit bezieht sich auf die Fähigkeit, bestehende Konfigurationen effizient und fehlerfrei über längere Zeit hinweg zu pflegen.
+
+\subsubsection*{Ressourcenverbrauch}
+
+Diese Einschätzung erfolgt auf Basis der Architekturmodelle. Agentenbasierte vs. agentenlose Kommunikation ist ein gutes Beispiel für eine Eigenschaft die dafür herangezogen werden kann.
+
 
 \chapter{Implementierung}
 \section{Einrichtung der Testumgebungen}
