@@ -121,6 +121,10 @@
   name=IaaS,
   description={Infrastructure as a Service - Service Model}
 }
+\newglossaryentry{php}{
+  name=PHP,
+  description={Hypertext Preprocessor – Serverseitige Skriptsprache}
+}
 
 \includepdf[pages=1]{Deckblatt.pdf}
 \pagenumbering{gobble}
@@ -211,7 +215,7 @@ Kief Morris definiert \gls{iac} als Konzept zur Automatisierung von IT-Infrastru
 \begin{quote} Infrastructure as code is an approach to infrastructure automation based on practices from software development. It emphasizes consistent, repeatable routines for provisioning and changing systems and their configuration. \cite[S.~5]{morris_infrastructure_2016}
 \end{quote} 
 
-Bevor \gls{iac} sich etablierte, mussten Administratoren Server und Infrastrukturkomponenten von Hand einrichten. Die Angst vor unbeabsichtigten Änderungen, Systemausfällen oder dem Ausfall von Schlüsselpersonen mit exklusivem Wissen war weit verbreitet \cite[S.~6]{brikman_terraform_2019}.
+Bevor sich \gls{iac} etablierte, mussten Administratoren Server und Infrastrukturkomponenten von Hand einrichten. Die Angst vor unbeabsichtigten Änderungen, Systemausfällen oder dem Ausfall von Schlüsselpersonen mit exklusivem Wissen war weit verbreitet \cite[S.~6]{brikman_terraform_2019}.
 
 Softwareanwendungen wurden früher meist als monolithische Einheiten in einer einheitlichen Umgebung betrieben. Moderne und internetbasierte Systeme bestehen heute aus einer Vielzahl voneinander abhängiger Komponenten. Diese lassen sich nicht mehr zentral und manuell verwalten. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz \cite[S.~86-87]{spinellis_dont_2012}.
 
@@ -227,9 +231,9 @@ Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne An
 
 \textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. Eine masterlose Architektur hingegen braucht das alles nicht.
 
-\textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Alternativ dazu können Anpassungen auch von einer Management Node aus per \gls{ssh} eingespielt werden.
+\textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Im Gegensatz dazu funktioniert ein agentloses System zentralisiert. Eine Management-Node steuert die Konfiguration der Zielsysteme direkt, meist über Protokolle wie \gls{ssh}, ohne zusätzliche Software auf den Zielsystemen.
 
-\textbf{Große Community vs. kleine Community:} Eine große Entwicklergemeinschaft bedeutet in der Regel bessere Dokumentation und damit schnellere Lösung von Problemen. Auch bereits fertige Module und Erweiterungen können die Arbeit erleichtern.
+\textbf{Große Community vs. kleine Community:} Eine große Entwicklergemeinschaft bedeutet in der Regel bessere Dokumentation und damit schnellere Lösung von Problemen. Auch bereits fertige Module und Erweiterungen können die Arbeit erleichtern. Eine kleine Community hingegen bedeutet meist geringere Verbreitung, eingeschränkte Unterstützung und weniger wiederverwendbare Lösungen.
 
 \textbf{Ausgereift vs. Neuartig:} Ausgereifte Tools zeichnen sich durch langjährige Weiterentwicklung und Stabilität aus. Neuartige Tools bieten bieten zwar oft innovative Ansätze, sind aber nicht so erprobt.
 
@@ -249,7 +253,7 @@ Es lassen sich generell nach \citeA[S.~24-35]{brikman_terraform_2019} die folgen
 	\item \textbf{Provisioning-Tools:} Tools wie Terraform oder CloudFormation, die zur Erstellung und Verwaltung der Infrastruktur selbst verwendet werden. Dazu zählen virtuelle Server, Netzwerke, Datenbanken und weitere Infrastrukturkomponenten.
 \end{itemize}
 
-Diese Arbeit konzentriert sich spezifisch auf Konfigurationsmanagement und vergleicht Ansible, Puppet und Nix.
+Bei Ansible und Puppet handelt es sich um Tools zum Konfigurationsmanagement. Nix lässt sich hier in keiner Kategorien einordnen, da es sich wie in Kapitel \ref{sec:nix} ersichtlich um ein gänzlich anderes Konzept handelt.
 
 \newpage
 \subsection{Ansible}
@@ -303,7 +307,7 @@ Wie in Abbildung~\ref{fig:puppet-architektur} ersichtlich, senden Agents von den
 
 \subsubsection*{Manifeste und Ressourcen}
 
-Ein zentrales Element in Puppet sind sogenannte Manifests. Dabei handelt es sich um Textdateien mit der Endung \texttt{.pp}, die in der Puppet-eigenen domänenspezifischen Sprache (\gls{dsl}) geschrieben werden. Darin wird anhand Ressourcen beschreiben, wie ein System konfiguriert werden soll. Beispiele für Ressourcen sind Benutzer, Dateien, Dienste oder Pakete. Sie legen fest, ob diese Elemente vorhanden sein sollen und in welchem Zustand sie sich befinden müssen. Das Schreiben von Manifests ist damit essenziell für die Definition von Konfigurationsrichtlinien. Attribute innerhalb der Ressourcen werden im Stil anderer Skriptsprachen wie Ruby oder PHP mit der sogenannten Hash Rocket (\texttt{=>}) zugewiesen \cite[S.~37–38]{rhett_learning_2016}.
+Ein zentrales Element in Puppet sind sogenannte Manifests. Dabei handelt es sich um Textdateien mit der Endung \texttt{.pp}, die in der Puppet-eigenen domänenspezifischen Sprache (\gls{dsl}) geschrieben werden. Darin wird anhand Ressourcen beschreiben, wie ein System konfiguriert werden soll. Beispiele für Ressourcen sind Benutzer, Dateien, Dienste oder Pakete. Sie legen fest, ob diese Elemente vorhanden sein sollen und in welchem Zustand sie sich befinden müssen. Das Schreiben von Manifests ist damit essenziell für die Definition von Konfigurationsrichtlinien. Attribute innerhalb der Ressourcen werden im Stil anderer Skriptsprachen wie Ruby oder \gls{php} (Hypertext Preprocessor) mit der sogenannten Hash Rocket (\texttt{=>}) zugewiesen \cite[S.~37–38]{rhett_learning_2016}.
 
 \subsubsection*{Module und Klassen}
 
@@ -322,6 +326,7 @@ Puppet nutzt für die Trennung von Code und Konfigurationsdaten Hiera. Dabei han
 
 \newpage
 \subsection{Nix}
+\label{sec:nix}
 
 \citeA{dolstra_nixos_2008} beschreiben mit Nix ein innovatives Werkzeug zur Verwaltung von Software und Systemkonfigurationen, welches auf einen rein funktionalen Ansatz basiert. Es besteht aus zwei zentralen Komponenten: dem Nix-Paketmanager und dem darauf aufbauenden Betriebssystem NixOS.
 
@@ -368,7 +373,7 @@ Im ersten Anwendungsfall soll auf einem Server ein statischer Webserver eingeric
 
 \subsubsection*{Use Case 2: Integration von Datenbank}
 
-Der zweite Use Case erweitert das erste Szenario um eine dynamische Komponente. Die Webseite soll zu einem Gästebuch werden, dass über PHP mit einer Datenbank kommuniziert. Neben der Installation und Konfiguration mehrerer Dienste müssen diese auch korrekt miteinander verknüpft werden (z.\,B. Konfiguration von Zugangsdaten). Dieser Anwendungsfall prüft, wie gut die Tools mit komplexeren Abhängigkeiten umgehen.
+Der zweite Use Case erweitert das erste Szenario um eine dynamische Komponente. Die Webseite soll zu einem Gästebuch werden, dass über \gls{php} mit einer Datenbank kommuniziert. Neben der Installation und Konfiguration mehrerer Dienste müssen diese auch korrekt miteinander verknüpft werden (z.\,B. Konfiguration von Zugangsdaten). Dieser Anwendungsfall prüft, wie gut die Tools mit komplexeren Abhängigkeiten umgehen.
 
 \subsubsection*{Use Case 3: Skalierung mit Load Balancer}
 
@@ -402,8 +407,30 @@ Diese Einschätzung erfolgt auf Basis der Architekturmodelle. Agentenbasierte vs
 
 
 \chapter{Implementierung}
-\section{Einrichtung der Testumgebungen}
-\section{Durchführung der Tests}
+
+Dieses Kapitel beschreibt die praktische Umsetzung der zuvor definierten Use Cases mit den drei ausgewählten Automatisierungstools Ansible, Puppet und Nix. Ziel ist es, anhand konkreter Konfigurationen und Systemeinstellungen die Stärken und Schwächen der Tools im praktischen Einsatz zu ermitteln. Dabei werden die Schritte von der initialen Einrichtung bis hin zur Umsetzung der jeweiligen Anwendungsfälle systematisch dokumentiert.
+
+\section{Einrichtung der Testumgebung}
+
+Um mit der Durchführung beginnen zu können wird die Virtualisierungsplattform Proxmox\footnote{\url{https://www.proxmox.com/}} installiert. Nach \citeA[S.~7]{goldman_learning_2016} handelt es sich dabei um eine quelloffene, auf Debian basierende Serverlösung, die sowohl Container als auch virtuelle Maschinen verwalten kann. Sie bietet Funktionen zur Speicher- und Netzwerkvirtualisierung, Hochverfügbarkeit und Clusterbildung und lässt sich über eine Weboberfläche oder per Kommandozeile bedienen.
+
+
+
+\section{Use Case 1: Statischer Webserver}
+\subsection{Umsetzung mit Ansible}
+\subsection{Umsetzung mit Puppet}
+\subsection{Umsetzung mit Nix}
+
+\section{Use Case 2: Integration von Datenbank}
+\subsection{Umsetzung mit Ansible}
+\subsection{Umsetzung mit Puppet}
+\subsection{Umsetzung mit Nix}
+
+\section{Use Case 3: Skalierung mit Load Balancer}
+\subsection{Umsetzung mit Ansible}
+\subsection{Umsetzung mit Puppet}
+\subsection{Umsetzung mit Nix}
+
 
 \chapter{Evaluation von Automatisierungstools}
 \section{Zeiteffizienz}
