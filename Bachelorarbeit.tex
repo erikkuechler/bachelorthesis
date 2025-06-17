@@ -55,7 +55,8 @@
 	belowskip=15pt,
 	basicstyle=\ttfamily,
 	numberstyle=\footnotesize\ttfamily,
-	showstringspaces=false
+	showstringspaces=false,
+	breaklines=true
 }
 
 % Tabellen
@@ -124,6 +125,22 @@
 \newglossaryentry{php}{
   name=PHP,
   description={Hypertext Preprocessor – Serverseitige Skriptsprache}
+}
+\newglossaryentry{iso}{
+  name={ISO},
+  description={Dateiabbild eines optischen Datenträgers - Installationsmedium}
+}
+\newglossaryentry{fqdn}{
+  name={FQDN},
+  description={Fully Qualified Domain Name - Domainname}
+}
+\newglossaryentry{acme}{
+  name={ACME},
+  description={Automatic Certificate Management Environment - Protokoll}
+}
+\newglossaryentry{nat}{
+  name={NAT},
+  description={Network Address Translation - Verfahren}
 }
 
 \includepdf[pages=1]{Deckblatt.pdf}
@@ -410,11 +427,36 @@ Diese Einschätzung erfolgt auf Basis der Architekturmodelle. Agentenbasierte vs
 
 Dieses Kapitel beschreibt die praktische Umsetzung der zuvor definierten Use Cases mit den drei ausgewählten Automatisierungstools Ansible, Puppet und Nix. Ziel ist es, anhand konkreter Konfigurationen und Systemeinstellungen die Stärken und Schwächen der Tools im praktischen Einsatz zu ermitteln. Dabei werden die Schritte von der initialen Einrichtung bis hin zur Umsetzung der jeweiligen Anwendungsfälle systematisch dokumentiert.
 
-\section{Einrichtung der Testumgebung}
+\section{Einrichtung der Testumgebungen}
 
-Um mit der Durchführung beginnen zu können wird die Virtualisierungsplattform Proxmox\footnote{\url{https://www.proxmox.com/}} installiert. Nach \citeA[S.~7]{goldman_learning_2016} handelt es sich dabei um eine quelloffene, auf Debian basierende Serverlösung, die sowohl Container als auch virtuelle Maschinen verwalten kann. Sie bietet Funktionen zur Speicher- und Netzwerkvirtualisierung, Hochverfügbarkeit und Clusterbildung und lässt sich über eine Weboberfläche oder per Kommandozeile bedienen.
+Als Grundlage für alle weiteren Schritte wird eine Virtualisierungsplattform eingerichtet. Danach wird die Ersteinrichtung von Ansible, Puppet und Nix durchgeführt.
+
+\subsection{Installation der Virtualisierungsplattform}
+
+Für die Umsetzung der Testszenarien kommt die Virtualisierungsplattform Proxmox\footnote{\url{https://www.proxmox.com/}} zum Einsatz. Nach \citeA[S.~7]{goldman_learning_2016} handelt es sich dabei um eine quelloffene, auf Debian basierende Serverlösung, die sowohl Container als auch virtuelle Maschinen verwalten kann. Sie bietet Funktionen zur Speicher- und Netzwerkvirtualisierung, Hochverfügbarkeit und Clusterbildung und lässt sich über eine Weboberfläche oder per Kommandozeile bedienen.
+
+Die Installation erfolgt über ein bootfähiges Installationsmedium im \gls{iso}-Format. Dazu wird die aktuelle \gls{iso}-Datei von der offiziellen Webseite heruntergeladen und auf einem dedizierten Server gestartet. Der grafische Installer führt Schritt für Schritt durch den Einrichtungsprozess. Dabei werden zunächst die Ziel-Festplatte und die gewünschte Sprache ausgewählt, gefolgt von Zeitzone und Tastaturlayout. Im Anschluss daran wird ein Administrator-Account inklusive Passwort angelegt. Zudem wird ein sogenannter Fully Qualified Domain Name (\gls{fqdn}) festgelegt, unter dem das System später im Netzwerk erreichbar ist. Dann erfolgt die Konfiguration der Netzwerkeinstellungen, einschließlich IP-Adresse, Gateway und DNS-Server. Nach Abschluss der Installation wird ein Neustart durchgeführt. Der Zugriff auf die Weboberfläche erfolgt über Port 8006. Hier werden auch alle weiteren Einstellungen durchgeführt.
+
+Zunächst wird das unter dem Menüpunkt Repositories standardmäßig aktivierte Enterprise Repository deaktiviert und durch das sogenannte „No-Subscription“ Repository ersetzt, um auf die vollständigen Paketquellen zugreifen zu können. Nach der Umstellung werden alle Systempakete aktualisiert. Zum Zeitpunkt der Durchführung war Version 8.4.1 aktuell.
+
+Im nächsten Schritt wird Zwei-Faktor-Authentifizierung eingerichtet. Diese zusätzliche Einstellung ergänzt das Passwort um einen zusätzlichen zeitbasierten Code und erhöht damit die Sicherheit.
+
+Ebenso soll eine verschlüsselte Verbindung sichergestellt werden. Dazu wird in der Zertifikatsverwaltung ein Zertifikat über den Dienst Let’s Encrypt\footnote{\url{https://letsencrypt.org/}} beantragt. Der Validierungsprozess erfolgt automatisiert über das sogenannte Automatic Certificate Management Environment Protokoll (\gls{acme}). Durch eine Challenge werden die Rechte über die eingegebene Domain überprüft. Nach erfolgreicher Prüfung wird das Zertifikat installiert und aktiviert.
 
 
+Für die interne Kommunikation der Testsysteme wird eine zusätzliche virtuelle Netzwerkbrücke mit dem Namen \texttt{vmbr1} angelegt. Diese ist nicht mit einer physischen Netzwerkkarte verbunden. Bei der Erstellung neuer \gls{lxc}-Container oder \gls{vm}s werden dann feste IP-Adressen im Bereich \texttt{192.168.100.0/24} sowie ein Gateway und einen DNS-Server manuell zugewiesen.
+
+Um trotz der Isolierung Internetzugriff zu ermöglichen, wird auf dem Proxmox-Host eine \gls{nat}-Regel mittels \texttt{iptables} konfiguriert. Diese sorgt dafür, dass alle ausgehenden Anfragen aus dem internen Netz mit der externen Adresse des Hosts versehen werden:
+
+\begin{lstlisting}[caption={NAT-Regel zur Weiterleitung auf Proxmox-Host}]
+iptables -A POSTROUTING -t nat -s 192.168.100.0/24 -j MASQUERADE
+\end{lstlisting}
+
+Die Regel wird direkt auf dem Proxmox-Host ausgeführt und stellt sicher, dass alle Systeme im internen Netz auf Paketquellen und Updates zugreifen können, ohne selbst von außen erreichbar zu sein.
+
+\subsection{Ersteinrichtung von Ansible}
+\subsection{Ersteinrichtung von Puppet}
+\subsection{Ersteinrichtung von Nix}
 
 \section{Use Case 1: Statischer Webserver}
 \subsection{Umsetzung mit Ansible}
