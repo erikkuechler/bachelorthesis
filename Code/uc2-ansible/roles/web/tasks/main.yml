@@ -1,0 +1,19 @@
+- name: Apache und PHP installieren
+  apt:
+    name:
+      - apache2
+      - php
+      - php-mysql
+      - libapache2-mod-php
+    state: present
+- name: Webseite bereitstellen
+  template:
+    src: index.php.j2
+    dest: /var/www/html/index.php
+    owner: www-data
+    group: www-data
+    mode: '0644'
+- name: Standard index.html entfernen
+  file:
+    path: /var/www/html/index.html
+    state: absent

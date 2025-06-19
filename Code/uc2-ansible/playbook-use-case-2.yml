@@ -1,0 +1,13 @@
+---
+- name: Webserver einrichten
+  hosts: web
+  vars_files:
+    - vault.yml
+  roles:
+    - web
+- name: Datenbank einrichten
+  hosts: db
+  vars_files:
+    - vault.yml
+  roles:
+    - db

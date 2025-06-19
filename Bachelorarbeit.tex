@@ -455,8 +455,9 @@ iptables -A POSTROUTING -t nat -s 192.168.100.0/24 -j MASQUERADE
 Die Regel wird direkt auf dem Proxmox-Host ausgeführt und stellt sicher, dass alle Systeme im internen Netz auf Paketquellen und Updates zugreifen können, ohne selbst von außen erreichbar zu sein.
 
 \subsection{Ersteinrichtung von Ansible}
+\label{sec:setup-ansible}
 
-Für die Installation von Ansible wird in Proxmox zunächst ein neuer \gls{lxc}-Container auf Basis des Standard-Templates von Debian 12 angelegt. Als Netzwerkverbindung wird die zuvor konfigurierte virtuelle Bridge \texttt{vmbr1} ausgewählt. Dieser Container fungiert im weiteren Verlauf als Management Node. Die Installation von Ansible erfolgt über den offiziellen Debian-Paketmanager. In der ersten Zeile des folgenden Code snippets wird das Paket installiert, in der zweiten Zeile die erfolgreiche Installation überprüft. Zum Zeitpunkt der Durchführung wurde die Version \texttt{core 2.14.18} installiert. In Zeile drei wird anschließend ein \gls{ssh}-Schlüsselpaar erzeugt. Der öffentliche Schlüssel mit der Endung \texttt{.pub} kann anschließend für die Authentifizierung auf Zielsystemen verwendet werden.
+Für die Installation von Ansible wird in Proxmox zunächst ein neuer \gls{lxc}-Container auf Basis des Standard-Templates von Debian 12 angelegt. Als Netzwerkverbindung wird die zuvor konfigurierte virtuelle Bridge \texttt{vmbr1} ausgewählt. Dieser Container fungiert im weiteren Verlauf als Management Node. Die Installation von Ansible erfolgt über den offiziellen Debian-Paketmanager. In der ersten Zeile des folgenden Code snippets wird das Paket installiert, in der zweiten Zeile die erfolgreiche Installation überprüft. Zum Zeitpunkt der Durchführung wurde die Version \texttt{core 2.14.18} installiert. In Zeile drei wird anschließend ein \gls{ssh}-Schlüsselpaar erzeugt. Der öffentliche Schlüssel mit der Endung \texttt{.pub} kann zukünftig für die Authentifizierung auf Zielsystemen verwendet werden.
 
 \begin{lstlisting}[caption={Befehle zur Installation von Ansible}]
 apt install -y ansible
@@ -478,22 +479,78 @@ ansible all -i hosts -m ping
 }
 \end{lstlisting}
 
-Der Befehl in Zeile 1 erstellt eine Inventory-Datei mit einer Hostgruppe namens \texttt{targets}, in der das Zielsystem aufgeführt ist. Der zweite Befehl verwendet das integrierte Modul \texttt{ping}, um die Erreichbarkeit des Zielsystems zu prüfen. Ein erfolgreicher Test liefert eine Rückmeldung in Form des Werts \texttt{pong}. Dies zeigt, dass Ansible korrekt eingerichtet wurde und über \gls{ssh} auf das Zielsystem zugreifen kann.
+Der Befehl in Zeile eins erstellt eine Inventory-Datei mit einer Hostgruppe namens \texttt{targets}, in der das Zielsystem aufgeführt ist. Der zweite Befehl verwendet das integrierte Modul \texttt{ping}, um die Erreichbarkeit des Zielsystems zu prüfen. Ein erfolgreicher Test liefert eine Rückmeldung in Form des Werts \texttt{pong}. Dies zeigt, dass Ansible korrekt eingerichtet wurde und über \gls{ssh} auf das Zielsystem zugreifen kann.
 
 \subsection{Ersteinrichtung von Puppet}
 \subsection{Ersteinrichtung von Nix}
 
 \section{Use Case 1: Statischer Webserver}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Abbildungen/uc1.png}
+  \caption{Ergebnis von Use Case 1}
+  \label{fig:uc1}
+\end{figure}
+
 \subsection{Umsetzung mit Ansible}
+
+Zur Umsetzung des ersten Anwendungsfalls wird ein Ansible-Playbook verwendet. Die Durchführung erfordert ein einzelnes Zielsystem für den Webserver. Im Abschnitt \ref{sec:setup-ansible} wurde bereits ein geeigneter Container dafür angelegt. Das Playbook wird mit dem Befehl \texttt{ansible-playbook -i /root/hosts playbook-use-case-1.yml} ausgeführt.
+
+\begin{lstlisting}[caption={playbook-use-case-1.yml}]
+---
+- name: Statischer Webserver
+  hosts: targets
+  become: true
+  tasks:
+    - name: Apache installieren
+      apt:
+        name: apache2
+        state: present
+    - name: Webseite bereitstellen
+      copy:
+        dest: /var/www/html/index.html
+        content: |
+          <h1>Hallo Welt</h1>
+        owner: www-data
+        group: www-data
+        mode: '0644'
+\end{lstlisting}
+
+In Zeile 1 beginnt das Playbook mit einer Dokumentenmarkierung (\texttt{---}), gefolgt von der Play-Definition in Zeile 2. Dort wird der Play benannt und in Zeile 3 die Zielgruppe \texttt{targets} angegeben, welche zuvor im Inventory definiert wurde.
+
+In Zeile 4 wird durch \texttt{become: true} festgelegt, dass alle nachfolgenden Tasks mit Root-Rechten ausgeführt werden. Der erste Task in Zeile 6 installiert das Paket \texttt{apache2} über das Modul \texttt{apt}. Dabei wird in Zeile 8 das Paket namentlich angegeben und mit \texttt{state: present} (Zeile 9) sichergestellt, dass es installiert ist. Sollte es bereits vorhanden sein, wird es nicht erneut installiert.
+
+Im nächsten Schritt (Zeile 10 bis 17) wird die Webseite bereitgestellt. Dazu verwendet Ansible das Modul \texttt{copy}, das in Zeile 12 das Zielverzeichnis \texttt{/var/www/html/index.html} angibt und in Zeile 14 eine minimalistische HTML-Datei mit einer einzigen Überschrift (\texttt{<h1>Hallo Welt</h1>}) als Inhalt übergibt. Die Zeilen 15 bis 17 regeln die Zugriffsrechte sowie den Besitzer und die Gruppe der Datei, wobei die Datei dem Benutzer \texttt{www-data} zugewiesen wird, unter dem der Webserver standardmäßig läuft.
+
 \subsection{Umsetzung mit Puppet}
 \subsection{Umsetzung mit Nix}
 
 \section{Use Case 2: Integration von Datenbank}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Abbildungen/uc2.png}
+  \caption{Ergebnis von Use Case 2}
+  \label{fig:uc2}
+\end{figure}
+
 \subsection{Umsetzung mit Ansible}
+
+Befehl: ansible-playbook -i /root/hosts playbook-use-case-2.yml
+
 \subsection{Umsetzung mit Puppet}
 \subsection{Umsetzung mit Nix}
 
 \section{Use Case 3: Skalierung mit Load Balancer}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Abbildungen/uc3.png}
+  \caption{Ergebnis von Use Case 3}
+  \label{fig:uc3}
+\end{figure}
+
 \subsection{Umsetzung mit Ansible}
 \subsection{Umsetzung mit Puppet}
 \subsection{Umsetzung mit Nix}

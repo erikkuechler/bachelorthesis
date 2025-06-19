@@ -1,0 +1,22 @@
+- name: HAProxy installieren
+  apt:
+    name: haproxy
+    state: present
+- name: Konfiguration schreiben
+  copy:
+    dest: /etc/haproxy/haproxy.cfg
+    content: |
+      defaults
+        mode http
+      frontend f
+        bind *:80
+        default_backend b
+      backend b
+        server w1 192.168.100.13:80
+        server w2 192.168.100.14:80
+        server w3 192.168.100.15:80
+- name: HAProxy starten
+  service:
+    name: haproxy
+    state: restarted
+    enabled: true

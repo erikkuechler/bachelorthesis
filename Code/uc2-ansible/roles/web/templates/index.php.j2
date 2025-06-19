@@ -1,5 +1,5 @@
 <?php
-$pdo = new PDO('mysql:host=localhost;dbname=gaestebuch', 'user', 'pass');
+$pdo = new PDO('mysql:host={{ db_host }};dbname={{ db_name }}', '{{ db_user }}', '{{ db_password }}');
 if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["text"])) {
     $stmt = $pdo->prepare("INSERT INTO eintraege (text) VALUES (?)");
     $stmt->execute([$_POST["text"]]);
@@ -8,9 +8,9 @@ $eintraege = $pdo->query("SELECT id, text FROM eintraege ORDER BY id DESC")->fet
 ?>
 <!DOCTYPE html>
 <html>
-<head><title>Gästebuch</title></head>
+<head><title>Guestbook</title></head>
 <body>
-    <h1>Gästebuch</h1>
+    <h1>Guestbook</h1>
     <form method="post">
         <input name="text" required>
         <button>Eintragen</button>
