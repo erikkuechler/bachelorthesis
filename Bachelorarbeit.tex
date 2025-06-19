@@ -455,6 +455,31 @@ iptables -A POSTROUTING -t nat -s 192.168.100.0/24 -j MASQUERADE
 Die Regel wird direkt auf dem Proxmox-Host ausgeführt und stellt sicher, dass alle Systeme im internen Netz auf Paketquellen und Updates zugreifen können, ohne selbst von außen erreichbar zu sein.
 
 \subsection{Ersteinrichtung von Ansible}
+
+Für die Installation von Ansible wird in Proxmox zunächst ein neuer \gls{lxc}-Container auf Basis des Standard-Templates von Debian 12 angelegt. Als Netzwerkverbindung wird die zuvor konfigurierte virtuelle Bridge \texttt{vmbr1} ausgewählt. Dieser Container fungiert im weiteren Verlauf als Management Node. Die Installation von Ansible erfolgt über den offiziellen Debian-Paketmanager. In der ersten Zeile des folgenden Code snippets wird das Paket installiert, in der zweiten Zeile die erfolgreiche Installation überprüft. Zum Zeitpunkt der Durchführung wurde die Version \texttt{core 2.14.18} installiert. In Zeile drei wird anschließend ein \gls{ssh}-Schlüsselpaar erzeugt. Der öffentliche Schlüssel mit der Endung \texttt{.pub} kann anschließend für die Authentifizierung auf Zielsystemen verwendet werden.
+
+\begin{lstlisting}[caption={Befehle zur Installation von Ansible}]
+apt install -y ansible
+ansible --version
+ssh-keygen -b 4096
+\end{lstlisting}
+
+Für einen ersten Verbindungstest wird in Proxmox ein weiterer Container mit Debian als Zielsystem erstellt. Bei der Einrichtung wird der zuvor erzeugte öffentliche \gls{ssh}-Schlüssel im Assistenten ausgewählt, um eine passwortlose Authentifizierung zu ermöglichen.
+
+\begin{lstlisting}[caption={Erster Verbindungstest von Ansible}]
+echo -e "[targets]\n192.168.100.11" > /root/hosts
+ansible all -i hosts -m ping
+192.168.100.11 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+\end{lstlisting}
+
+Der Befehl in Zeile 1 erstellt eine Inventory-Datei mit einer Hostgruppe namens \texttt{targets}, in der das Zielsystem aufgeführt ist. Der zweite Befehl verwendet das integrierte Modul \texttt{ping}, um die Erreichbarkeit des Zielsystems zu prüfen. Ein erfolgreicher Test liefert eine Rückmeldung in Form des Werts \texttt{pong}. Dies zeigt, dass Ansible korrekt eingerichtet wurde und über \gls{ssh} auf das Zielsystem zugreifen kann.
+
 \subsection{Ersteinrichtung von Puppet}
 \subsection{Ersteinrichtung von Nix}
 
