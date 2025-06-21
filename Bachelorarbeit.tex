@@ -77,6 +77,8 @@
 \usepackage[toc]{glossaries}
 \makeglossaries
 
+\usepackage{dirtree}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Inhalt %%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -464,7 +466,7 @@ Für die Installation von Ansible wird in Proxmox zunächst ein neuer \gls{lxc}-
 apt install -y ansible
 ansible --version
 ssh-keygen -b 4096
-\end{lstlisting}
+\end{lstlisting} 
 
 Für einen ersten Verbindungstest wird in Proxmox ein weiterer Container mit Debian als Zielsystem erstellt. Bei der Einrichtung wird der zuvor erzeugte öffentliche \gls{ssh}-Schlüssel im Assistenten ausgewählt, um eine passwortlose Authentifizierung zu ermöglichen.
 
@@ -486,6 +488,8 @@ Der Befehl in Zeile eins erstellt eine Inventory-Datei mit einer Hostgruppe name
 \subsection{Ersteinrichtung von Nix}
 
 \section{Use Case 1: Statischer Webserver}
+
+Als Ergebnis des Abschlusses vom ersten Anwendungsfall wird eine statische Webseite mit einem Beispieltext bereitgestellt. In Abbildung~\ref{fig:uc1} ist diese dargestellt.
 
 \begin{figure}[H]
   \centering
@@ -529,6 +533,8 @@ Im nächsten Schritt (Zeile 10 bis 17) wird die Webseite bereitgestellt. Dazu ve
 
 \section{Use Case 2: Integration von Datenbank}
 
+Im zweiten Anwendungsfall wird der Webserver dynamisch und speichert Einträge eines Gästebuchs in eine Datenbank auf einem weiteren Container. Die Abbildung~\ref{fig:uc2} zeigt die geforderte Funktionalität.
+
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.6\textwidth]{Abbildungen/uc2.png}
@@ -538,12 +544,145 @@ Im nächsten Schritt (Zeile 10 bis 17) wird die Webseite bereitgestellt. Dazu ve
 
 \subsection{Umsetzung mit Ansible}
 
-Befehl: ansible-playbook -i /root/hosts playbook-use-case-2.yml
+Die Inventory-Datei \texttt{hosts} wird so erweitert, dass sie zwei Hostgruppen \texttt{web} und \texttt{db} enthält, jeweils mit einem zugewiesenen Container. Dadurch können Aufgaben gezielt auf die jeweiligen Rollen verteilt werden.
+
+Die Zugangsdaten zur Datenbank sollen aus Sicherheitsgründen nicht im Klartext im Quellcode abgelegt werden. Zur Lösung dieses Problems wird \texttt{Ansible Vault} verwendet. In der Datei \texttt{vault.yml} befinden sich die sensiblen Variablen db\_host, db\_name, db\_user und db\_password. Diese Datei wird mit dem Befehl \texttt{ansible-vault encrypt vault.yml} verschlüsselt.
+
+Das verschlüsselte Playbook kann anschließend mit dem Vault-Passwort ausgeführt werden. Der folgende Befehl startet das Playbook und fordert automatisch das Passwort zur Entschlüsselung an:
+
+\texttt{ansible-playbook -i hosts playbook-use-case-2.yml --ask-vault-pass} 
+
+Für eine saubere Trennung der Aufgabenbereiche wird die Logik in Rollen aufgeteilt. Die Verzeichnisstruktur folgt dem gängigen Rollenprinzip in Ansible. In einem Unterordner \texttt{roles} werden zwei Rollen \texttt{web} und \texttt{db} definiert. Jede dieser Rollen enthält einen \texttt{tasks}-Ordner mit einer zentralen Datei \texttt{main.yml}, die die jeweiligen Konfigurationsschritte beschreibt. Zusätzlich enthält die Web-Rolle einen \texttt{templates}-Ordner, in dem die dynamische \gls{php}-Webanwendung als Jinja2-Template abgelegt ist.
+
+Das folgende Playbook \texttt{playbook-use-case-2.yml} dient als Einstiegspunkt für die gesamte Konfiguration.
+
+\begin{lstlisting}[caption={playbook-use-case-2.yml}]
+---
+- name: Webserver einrichten
+  hosts: web
+  vars_files:
+    - vault.yml
+  roles:
+    - web
+- name: Datenbank einrichten
+  hosts: db
+  vars_files:
+    - vault.yml
+  roles:
+    - db
+\end{lstlisting}
+
+Der erste Abschnitt beginnt in Zeile 2 mit einer sprechenden Bezeichnung \texttt{Webserver einrichten}. In Zeile 3 wird festgelegt, dass dieser Play auf alle Hosts ausgeführt wird, die in der Hostgruppe \texttt{web} gelistet sind. Diese Gruppe wurde zuvor in der Datei \texttt{hosts} definiert. Zeile 5 bindet eine externe Variablendatei mit dem Namen \texttt{vault.yml} ein. Diese Datei wurde mithilfe von Ansible Vault verschlüsselt und enthält die Zugangsdaten zur Datenbank. Sie steht der Rolle während der Ausführung zur Verfügung. In Zeile 7 wird die Rolle \texttt{web} referenziert, die sämtliche Aufgaben zur Konfiguration des Webservers zusammenfasst. Sie ist im Verzeichnis \texttt{roles/web} abgelegt.
+
+Der zweite Abschnitt beginnt in Zeile 8 mit dem Namen \texttt{Datenbank einrichten} und ist analog zum ersten aufgebaut. Zeile 9 legt die Hostgruppe \texttt{db} als Zielsystem fest. Auch hier wird in Zeile 11 die Datei \texttt{vault.yml} eingebunden, sodass Variablen zentral wiederverwendet werden können. Zeile 13 ruft schließlich die Rolle \texttt{db} auf, die für die Installation und Konfiguration des Datenbankservers zuständig ist.
+
+\begin{lstlisting}[caption={roles/web/tasks/main.yml}]
+- name: Apache und PHP installieren
+  apt:
+    name:
+      - apache2
+      - php
+      - php-mysql
+      - libapache2-mod-php
+    state: present
+- name: Webseite bereitstellen
+  template:
+    src: index.php.j2
+    dest: /var/www/html/index.php
+    owner: www-data
+    group: www-data
+    mode: '0644'
+- name: Standard index.html entfernen
+  file:
+    path: /var/www/html/index.html
+    state: absent
+\end{lstlisting}
+
+Als nächstes wird die \texttt{main.yml} der Rolle \texttt{web} betrachtet. Sie enthält drei Aufgaben. Die erste Aufgabe (Zeilen 1–8) trägt den Namen \texttt{Apache und PHP installieren} und verwendet das Modul \texttt{apt}, um alle notwendigen Pakete für den Betrieb eines \gls{php}-fähigen Webservers zu installieren. In Zeile 4 bis 7 werden die Paketnamen als Liste übergeben. Dazu gehören neben dem Webserver \texttt{apache2} auch \texttt{php}, \texttt{php-mysql} für den Zugriff auf MySQL-Datenbanken sowie das Apache-Modul \texttt{libapache2-mod-php}, welches dem Webserver ermöglicht, \gls{php}-Skripte direkt zu interpretieren und auszuführen. Der Parameter \texttt{state: present} in Zeile 8 stellt sicher, dass alle Pakete installiert sind, ohne sie neu zu installieren, falls sie bereits vorhanden sind.
+
+Die zweite Aufgabe (Zeilen 9–15) trägt den Namen \texttt{Webseite bereitstellen} und setzt das \texttt{template}-Modul ein, um eine dynamisch generierte Datei auf dem Zielsystem abzulegen. Die Vorlage \texttt{index.php.j2} wird aus dem Template-Verzeichnis geladen (Zeile 11) und nach \texttt{/var/www/html/index.php} kopiert (Zeile 12). Die Datei erhält die Standardbesitzrechte des Apache-Webservers (\texttt{www-data}) sowie Zugriffsrechte \texttt{0644}, also lesbar für alle, schreibbar nur für den Besitzer.
+
+In der dritten Aufgabe (Zeilen 16–19) wird die automatisch mit Apache ausgelieferte statische Datei \texttt{index.html} entfernt. Dies verhindert, dass sie anstelle der \texttt{index.php} ausgeliefert wird. Dafür wird das \texttt{file}-Modul verwendet, das die Datei bei Angabe von \texttt{state: absent} (Zeile 19) löscht.
+
+Das zugehörige Template \texttt{index.php.j2} enthält eine einfache \gls{php}-Anwendung mit Datenbankanbindung.
+
+\begin{lstlisting}[caption={roles/web/templates/index.php.j2}]
+<?php
+$pdo = new PDO('mysql:host={{ db_host }};dbname={{ db_name }}', '{{ db_user }}', '{{ db_password }}');
+if ($_SERVER["REQUEST_METHOD"] === "POST" && !empty($_POST["text"])) {
+    $stmt = $pdo->prepare("INSERT INTO eintraege (text) VALUES (?)");
+    $stmt->execute([$_POST["text"]]);
+}
+$eintraege = $pdo->query("SELECT id, text FROM eintraege ORDER BY id DESC")->fetchAll();
+?>
+<!DOCTYPE html>
+<html>
+<head><title>Guestbook</title></head>
+<body>
+    <h1>Guestbook</h1>
+    <form method="post">
+        <input name="text" required>
+        <button>Eintragen</button>
+    </form>
+    <ul>
+        <?php foreach ($eintraege as $eintrag): ?>
+            <li><?= htmlspecialchars($eintrag["id"]) ?>: <?= htmlspecialchars($eintrag["text"]) ?></li>
+        <?php endforeach; ?>
+    </ul>
+</body>
+</html>
+\end{lstlisting}
+
+In Zeile 2 wird mithilfe eine Verbindung zur MariaDB hergestellt. Die dafür benötigten Zugangsdaten werden durch die Variablen aus der \texttt{vault.yml} ersetzt.
+
+Die Zeilen 3–6 prüfen, ob eine Anfrage mit einem nicht-leeren Formularfeld eingegangen ist. Ist dies der Fall, wird der übergebene Text mit einem vorbereiteten SQL-Statement in die Tabelle \texttt{eintraege} eingefügt. Ab Zeile 7 werden alle vorhandenen Einträge in absteigender Reihenfolge geladen und gespeichert.
+
+Der restliche Code (Zeilen 9–23) ist für die Ausgabe zuständig. Im Formular (Zeilen 14–17) kann ein neuer Eintrag übermittelt werden. Die bestehenden Einträge werden ab Zeile 18 in einer Liste ausgegeben. Dabei werden alle Inhalte mit \texttt{htmlspecialchars} maskiert. Das verhindert verhindert das Einschleusen von schädlichem Code über das Formular.
+
+Für die Konfiguration des Datenbankservers in der Rolle \texttt{db} werden vier Aufgaben durchgeführt.
+
+\begin{lstlisting}[caption={roles/db/tasks/main.yml}]
+- name: MariaDB installieren
+  apt:
+    name: mariadb-server
+    state: present
+- name: Schema anwenden
+  shell: |
+    mysql -e "
+      CREATE DATABASE IF NOT EXISTS {{ db_name }};
+      USE {{ db_name }};
+      CREATE TABLE IF NOT EXISTS eintraege (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        text VARCHAR(255) NOT NULL
+      );
+      CREATE USER IF NOT EXISTS '{{ db_user }}'@'%' IDENTIFIED BY '{{ db_password }}';
+      GRANT ALL PRIVILEGES ON {{ db_name }}.* TO '{{ db_user }}'@'%';
+      FLUSH PRIVILEGES;"
+- name: bind-address auf 0.0.0.0 setzen
+  replace:
+    path: /etc/mysql/mariadb.conf.d/50-server.cnf
+    regexp: '^bind-address\s*=.*'
+    replace: 'bind-address = 0.0.0.0'
+- name: MariaDB neustarten
+  service:
+    name: mariadb
+    state: restarted
+\end{lstlisting}
+
+Die erste Aufgabe (Zeile 1–4) installiert das Paket \texttt{mariadb-server}. Auch hier wird durch \texttt{state: present} sichergestellt, dass das Paket nur bei einer noch nicht vorhanden Installation hinzugefügt wird.
+
+In der zweiten Aufgabe (Zeilen 5–16) wird mithilfe des \texttt{shell}-Moduls ein SQL-Skript ausgeführt, das mehrere Schritte zusammenfasst: Das Anlegen der Datenbank \texttt{db\_name} (Zeile 8), das Erstellen einer Tabelle mit zwei Spalten (Zeile 10–13), das Anlegen eines Benutzers (Zeile 14) und die Vergabe aller Rechte (Zeile 15). Abschließend wird mit \texttt{FLUSH PRIVILEGES;} sichergestellt, dass die Änderungen wirksam werden.
+
+Die dritte Aufgabe (Zeilen 17–21) ändert die Konfiguration des MariaDB-Servers. Standardmäßig ist dort der Zugriff lokal auf \texttt{127.0.0.1} beschränkt. Mithilfe des \texttt{replace}-Moduls wird der Eintrag in der Konfigurationsdatei \texttt{50-server.cnf} so geändert, dass MariaDB auf \texttt{0.0.0.0} lauscht.
+
+Die vierte Aufgabe (Zeilen 22–25) startet den Datenbankdienst neu, damit die Konfigurationsänderung wirksam wird.
 
 \subsection{Umsetzung mit Puppet}
 \subsection{Umsetzung mit Nix}
 
 \section{Use Case 3: Skalierung mit Load Balancer}
+
+Der dritte Anwendungsfall fügt die Verteilung von Anfragen auf drei Webserver sowie den dafür notwendigen Load Balancer hinzu. Zur besseren Nachvollziehbarkeit wird auf jeder Webserverinstanz zusätzlich die IP-Adresse angezeigt. Die Abbildung~\ref{fig:uc3} zeigt wie in diesem Fall der dritte Webserver geantwortet hat. Das Roundrobin-Verfahren leitet der Reihe nach Anfragen an die 3 Server durch.
 
 \begin{figure}[H]
   \centering
@@ -553,6 +692,58 @@ Befehl: ansible-playbook -i /root/hosts playbook-use-case-2.yml
 \end{figure}
 
 \subsection{Umsetzung mit Ansible}
+
+Im Inventory \texttt{hosts} wird eine neue Hostgruppe \texttt{lb} für Load Balancer ergänzt und darunter ein neuer Container erstellt. Um die Last zwischen drei Webservern verteilen zu können, werden zusätzlich zwei neue Container unter der Hostgruppe \texttt{web} angelegt und die IP-Adressen entsprechend eingetragen. 
+
+Zur Umsetzung wird das zentrale Playbook um einen weiteren Abschnitt ergänzt, der die Rolle \texttt{lb} auf alle Hosts der neuen Gruppe \texttt{lb} anwendet:
+
+\begin{lstlisting}[caption={Neue Aufgabe in playbook-use-case-3.yml}]
+- name: HAProxy einrichten
+  hosts: lb
+  roles:
+    - lb
+\end{lstlisting}
+
+Diese neue Rolle muss auch als Ordner unter \texttt{roles} mit dem Unterordner \texttt{tasks} angelegt werden. Nachfolgend wird die Installation vom Load Balancer HAProy in der neuen Datei \texttt{roles/lb/tasks/main.yml} beschrieben.
+
+\begin{lstlisting}[caption={roles/lb/tasks/main.yml}]
+- name: HAProxy installieren
+  apt:
+    name: haproxy
+    state: present
+- name: Konfiguration schreiben
+  copy:
+    dest: /etc/haproxy/haproxy.cfg
+    content: |
+      defaults
+        mode http
+      frontend f
+        bind *:80
+        default_backend b
+      backend b
+        server w1 192.168.100.13:80
+        server w2 192.168.100.14:80
+        server w3 192.168.100.15:80
+- name: HAProxy starten
+  service:
+    name: haproxy
+    state: restarted
+    enabled: true
+\end{lstlisting}
+
+Die erste Aufgabe installiert das Paket \texttt{haproxy} über das Ansible-Modul \texttt{apt}. Durch die Angabe \texttt{state: present} wird sichergestellt, dass HAProxy installiert ist.
+
+In der zweiten Aufgabe wird die Konfigurationsdatei \texttt{/etc/haproxy/haproxy.cfg} vollständig überschrieben. Hierzu wird das Modul \texttt{copy} verwendet. Die Konfiguration selbst ist minimal gehalten: Im Abschnitt \texttt{frontend} (Zeile 11-13) wird auf Port 80 gehört und der Datenverkehr an das definierte \texttt{backend} (Zeile 14-17) weitergeleitet. Dort sind die drei Server jeweils mit ihrer IP-Adresse eingetragen. Diese entsprechen den drei Webservern aus der Gruppe \texttt{web}.
+
+Die dritte Aufgabe (Zeile 18-22) startet den Dienst \texttt{haproxy} neu und sorgt dafür, dass die Konfigurationsdatei eingelesen wird.
+
+\begin{lstlisting}[caption={Anpassung in index.php.j2}]
+<h1>Guestbook</h1>
+<p><strong>Server IP:</strong> <?= $_SERVER['SERVER_ADDR'] ?></p>
+\end{lstlisting}
+
+Um den Effekt sehen zu können, wird im Web-Template eine \gls{php}-Funktion ergänzt, welche die IP-Adresse des antwortenden Webservers ausgibt.
+
 \subsection{Umsetzung mit Puppet}
 \subsection{Umsetzung mit Nix}
 
