@@ -77,8 +77,6 @@
 \usepackage[toc]{glossaries}
 \makeglossaries
 
-\usepackage{dirtree}
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Inhalt %%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -484,8 +482,48 @@ ansible all -i hosts -m ping
 
 Der Befehl in Zeile eins erstellt eine Inventory-Datei mit einer Hostgruppe namens \texttt{targets}, in der das Zielsystem aufgeführt ist. Der zweite Befehl verwendet das integrierte Modul \texttt{ping}, um die Erreichbarkeit des Zielsystems zu prüfen. Ein erfolgreicher Test liefert eine Rückmeldung in Form des Werts \texttt{pong}. Dies zeigt, dass Ansible korrekt eingerichtet wurde und über \gls{ssh} auf das Zielsystem zugreifen kann.
 
+\newpage
 \subsection{Ersteinrichtung von Puppet}
+\label{sec:setup-puppet}
+
+In der Umgebung von Proxmox wird zunächst ein \gls{lxc}-Container mit Debian 12 erstellt, der als zentraler Puppetserver fungieren wird. Um den Puppetserver korrekt installieren zu können, wird zunächst das offizielle Repository von Puppet eingebunden. Dazu wird in Zeile 1 das passende Debian-Paket für \texttt{bookworm} über \texttt{wget} heruntergeladen. Debian 12 trägt den Codenamen \texttt{bookworm}, weshalb dieser Begriff speziell im Dateinamen vorkommt. Anschließend wird die Paketquelle in Zeile 2 installiert. In Zeile 3 erfolgt ein Aufruf von \texttt{apt update}, um die neuen Paketquellen zu laden und die Liste verfügbarer Pakete zu aktualisieren. In Zeile 4 wird das Paket \texttt{puppetserver} installiert, das alle notwendigen Komponenten für den Serverbetrieb enthält. Nach Abschluss der Installation lässt sich der erfolgreiche Verlauf durch die Ausgabe der Version (\texttt{7.17.3}) verifizieren. Die Namensauflösung wird über lokale Einträge in der Datei \texttt{/etc/hosts} geregelt. In größeren Setups wäre es sinnvoll, einen DNS-Server zu betreiben. Es werden in Zeile 6-7 der Puppetserver selbst unter dem Namen \texttt{puppet} und der erste Agent mit seiner IP-Adresse eigetragen. In Zeile 8 wird der Puppetserver schließlich gestartet.
+
+\begin{lstlisting}[caption={Installation von Puppetserver}]
+wget https://apt.puppet.com/puppet-release-bookworm.deb
+dpkg -i puppet-release-bookworm.deb
+apt update
+apt install puppetserver
+puppetserver --version
+echo "127.0.0.1 localhost puppet" >> /etc/hosts
+echo "192.168.100.11 agent1" >> /etc/hosts
+systemctl start puppetserver
+\end{lstlisting}
+
+Im nächsten Schritt wird ein weiterer Container erstellt, der als erster Agent dient. Die Vorgehensweise zur Einbindung des Puppet-Repositories entspricht der des Servers. Ab Zeile 4 ist der Agent mit Version \texttt{7.34.0} über \texttt{apt} installiert. Damit der Agent den Server unter dem erwarteten Hostnamen \texttt{puppet} erreichen kann, wird in Zeile 6 ebenfalls ein statischer Eintrag in \texttt{/etc/hosts} vorgenommen.
+
+\begin{lstlisting}[caption={Installation von Puppet Agents}]
+wget https://apt.puppet.com/puppet-release-bookworm.deb
+dpkg -i puppet-release-bookworm.deb
+apt update
+apt install puppet-agent
+puppet --version
+echo "192.168.100.10 puppet" >> /etc/hosts
+\end{lstlisting}
+
+Bevor der Agent gestartet wird, sollte die \texttt{puppet.conf} angepasst werden. Der  Zertifikatsname des Agenten wird auf \texttt{agent1} festgelegt. Dieser muss übereinstimmen mit dem Eintrag in der Datei \texttt{/etc/hosts} vom Puppetserver. Der Servername wird auf \texttt{puppet} gesetzt. Zeile 4 bestimmt, dass der Agent in einem Intervall von 30 Minuten den Server anfragen soll.
+
+\begin{lstlisting}[caption={/etc/puppetlabs/puppet/puppet.conf}]
+[main]
+certname = agent1
+server = puppet
+runinterval = 30m
+\end{lstlisting}
+
+Nachdem die \texttt{puppet.conf} bearbeitet wurde, kann der Agent mit \texttt{systemctl start puppet} gestartet werden. Der Server empfängt daraufhin einen neuen Zertifikatsantrag mit dem Namen \texttt{agent1}, der manuell über \texttt{puppetserver ca sign --certname agent1} freigegeben wird. Zurück auf dem Agent lässt sich die erfolgreiche Einrichtung mit dem Befehl \texttt{puppet ssl bootstrap} verifizieren.
+
 \subsection{Ersteinrichtung von Nix}
+
+Platzhalter
 
 \section{Use Case 1: Statischer Webserver}
 
@@ -529,6 +567,32 @@ In Zeile 4 wird durch \texttt{become: true} festgelegt, dass alle nachfolgenden 
 Im nächsten Schritt (Zeile 10 bis 17) wird die Webseite bereitgestellt. Dazu verwendet Ansible das Modul \texttt{copy}, das in Zeile 12 das Zielverzeichnis \texttt{/var/www/html/index.html} angibt und in Zeile 14 eine minimalistische HTML-Datei mit einer einzigen Überschrift (\texttt{<h1>Hallo Welt</h1>}) als Inhalt übergibt. Die Zeilen 15 bis 17 regeln die Zugriffsrechte sowie den Besitzer und die Gruppe der Datei, wobei die Datei dem Benutzer \texttt{www-data} zugewiesen wird, unter dem der Webserver standardmäßig läuft.
 
 \subsection{Umsetzung mit Puppet}
+
+Zur Umsetzung des zweiten Anwendungsfalls bei Puppet wird ein Manifest erstellt. Das Zielsystem \texttt{agent1} wurde in \ref{sec:setup-puppet} bereits angelegt. 
+
+\begin{lstlisting}[caption={production/manifests/site.pp}]
+node 'agent1' {
+  package { 'apache2':
+    ensure => installed,
+  }
+  file { '/var/www/html/index.html':
+    ensure  => file,
+    content => "<h1>Hallo Welt</h1>\n",
+    owner   => 'www-data',
+    group   => 'www-data',
+    mode    => '0644',
+  }
+}
+\end{lstlisting}
+
+Die Datei \texttt{site.pp} enthält einen Node-Block für das Zielsystem. Dieser Block stellt sicher, dass die nachfolgenden Anweisungen nur auf dem angegebenen Agent angewendet werden.
+
+In Zeile 2 beginnt die Definition einer \texttt{package}-Ressource für das Paket \texttt{apache2}. Durch die Angabe \texttt{ensure => installed} in Zeile 3 wird sichergestellt, dass der Apache-Webserver installiert ist. Ist das Paket bereits vorhanden, bleibt der Zustand unverändert.
+
+Die Bereitstellung der Webseite erfolgt ab Zeile 5 über eine \texttt{file}-Ressource. In Zeile 6 wird angegeben, dass unter dem Pfad \texttt{/var/www/html/index.html} eine Datei existieren soll. Der Inhalt der Datei wird in Zeile 7 festgelegt und enthält eine einfache Überschrift mit dem Text \texttt{Hallo Welt}. In den folgenden Zeilen werden die Zugriffsrechte gesetzt. Der Besitzer als auch die Gruppe wird auf \texttt{www-data} gesetzt. 
+
+Sobald das Manifest gespeichert ist, kann der Agent manuell mit \texttt{puppet agent --test} ausgeführt werden. Dadurch wird das Manifest angewendet und sowohl der Webserver als auch die Beispielseite in dem Container mit \texttt{agent1} eingerichtet.
+
 \subsection{Umsetzung mit Nix}
 
 \section{Use Case 2: Integration von Datenbank}
