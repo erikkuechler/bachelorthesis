@@ -742,6 +742,86 @@ Die dritte Aufgabe (Zeilen 17–21) ändert die Konfiguration des MariaDB-Server
 Die vierte Aufgabe (Zeilen 22–25) startet den Datenbankdienst neu, damit die Konfigurationsänderung wirksam wird.
 
 \subsection{Umsetzung mit Puppet}
+
+Auch bei Puppet wird der zweite Container für die Datenbank angelegt. Die Installation des Agents wird auch hier wieder wie in \ref{sec:setup-puppet} durchgeführt.
+
+Zur Verschlüsselung sensibler Variablen wird das Plugin \texttt{hiera-eyaml} verwendet und  über den Paketmanager mit \texttt{apt install hiera-eyaml} installiert. Mit dem Befehl \texttt{eyaml createkeys} wird anschließend ein Schlüsselpaar erzeugt. Diese Schlüssel werden in das Verzeichnis \texttt{/etc/puppetlabs/puppet/keys/} verschoben und dort dauerhaft abgelegt. Damit der Puppetserver Zugriff auf den privaten Schlüssel erhält, muss der Besitzer der Dateien auf den Benutzer \texttt{puppet} gesetzt werden. Dies erfolgt über den Befehl \texttt{chown -R puppet:puppet keys}. Die Konfigurationsdatei \texttt{hiera.yaml} wird dann so angepasst, dass für die bestehende Hierarchieebene mit dem Pfad \texttt{common.yaml} ein alternativer Lookup-Mechanismus gesetzt wird. Dazu wird der Schlüssel \texttt{lookup\_key} auf \texttt{eyaml\_lookup\_key} gesetzt und unter dem Eintrag \texttt{options} die Pfade zum öffentlichen und privaten Schlüssel angegeben. Damit ist Hiera in der Lage, einzelne Werte bei Bedarf automatisch zu entschlüsseln.
+
+In der Datei \texttt{common.yaml} befinden sich die Variablen \texttt{db\_host}, \texttt{db\_name}, \texttt{db\_user} und \texttt{db\_password}. Zur Verschlüsselung des Passworts wird der Befehl \texttt{eyaml encrypt -s <Wert>} verwendet. Dieser gibt einen verschlüsselten Ausdruck \texttt{ENC[PKCS7,...]} zurück, der direkt als Wert in \texttt{common.yaml} eingetragen wird.
+
+Damit \texttt{file\_line} funktioniert, wird über den folgenden Befehl das zusätzliche Modul \texttt{puppetlabs-stdlib} heruntergeladen:
+
+\texttt{puppet module install puppetlabs-stdlib}
+
+
+
+\begin{lstlisting}[caption={site.pp}]
+node 'agent1' {
+  include web
+}
+node 'agent2' {
+  include db
+}
+\end{lstlisting}
+
+
+\begin{lstlisting}[caption={modules/web/manifests/init.pp}]
+class web {
+  package { ['apache2', 'php', 'php-mysql', 'libapache2-mod-php']:
+    ensure => installed,
+  }
+  file { '/var/www/html/index.php':
+    ensure  => file,
+    content => epp('web/index.php.epp', {
+      'db_host'     => lookup('db_host'),
+      'db_name'     => lookup('db_name'),
+      'db_user'     => lookup('db_user'),
+      'db_password' => lookup('db_password'),
+    }),
+    owner   => 'www-data',
+    group   => 'www-data',
+    mode    => '0644',
+  }
+  file { '/var/www/html/index.html':
+    ensure => absent,
+  }
+}
+\end{lstlisting}
+
+
+\begin{lstlisting}[caption={Zeile 2 in modules/web/templates/index.php.epp}]
+$pdo = new PDO('mysql:host=<%= $db_host %>;dbname=<%= $db_name %>', '<%= $db_user %>', '<%= $db_password %>');
+\end{lstlisting}
+
+\begin{lstlisting}[caption={modules/db/manifests/init.pp}]
+class db {
+  package { 'mariadb-server': ensure => installed }
+  exec { 'init-db':
+    command => "/usr/bin/mysql -e \"
+      CREATE DATABASE IF NOT EXISTS ${lookup('db_name')};
+      USE ${lookup('db_name')};
+      CREATE TABLE IF NOT EXISTS eintraege (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        text VARCHAR(255) NOT NULL
+      );
+      CREATE USER IF NOT EXISTS '${lookup('db_user')}'@'%' IDENTIFIED BY '${lookup('db_password')}';
+      GRANT ALL PRIVILEGES ON ${lookup('db_name')}.* TO '${lookup('db_user')}'@'%';
+      FLUSH PRIVILEGES;\"",
+    path    => ['/usr/bin', '/bin'],
+    unless  => "/usr/bin/mysql -e 'SHOW DATABASES;' | grep ${lookup('db_name')}",
+    require => Package['mariadb-server'],
+  }
+  file_line { 'allow-remote-mysql':
+    path  => '/etc/mysql/mariadb.conf.d/50-server.cnf',
+    line  => 'bind-address = 0.0.0.0',
+    match => '^bind-address\s*=.*',
+    notify => Service['mariadb'],
+  }
+}
+\end{lstlisting}
+
+
+
 \subsection{Umsetzung mit Nix}
 
 \section{Use Case 3: Skalierung mit Load Balancer}
