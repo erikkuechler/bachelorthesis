@@ -888,7 +888,7 @@ Um den Zugriff aus dem Netzwerk zu ermöglichen, wird die IP-Adresse \texttt{0.0
 
 \subsection{Umsetzung mit Nix}
 
-In die Datei \texttt{vars.nix} werden die Variablen \texttt{dbHost}, \texttt{dbName}, \texttt{dbUser} und \texttt{dbPassword} eingetragen.
+Die Umsetzung mit NixOS erfolgt durch die Erweiterung der bestehenden Konfigurationsdateien auf der bisherigen Instanz und einer neuen \gls{vm} für die Datenbank. Zur Trennung von Code und Zugangsdaten werden die Variablen \texttt{dbHost}, \texttt{dbName}, \texttt{dbUser} und \texttt{dbPassword} in eine separate Datei \texttt{vars.nix} ausgelagert und von dort geladen.
 
 \begin{lstlisting}[caption={Erweiterung für dynamischen Webserver mit NixOS}]
 services.httpd = { 
@@ -910,7 +910,7 @@ fileSystems."/var/www/html/index.php" = {
 };
 \end{lstlisting}
 
-Es wird ein weiterer Klon angelegt für die DB.
+Für den Webserver wird der Apache-Dienst um \gls{php}-Funktionalität erweitert. Das passiert in Zeile 3 mit der Option \texttt{enablePHP}. Ab Zeile 4 wird ein virtueller Host für localhost eingerichtet. Das documentRoot legt in Zeile 5 das Verzeichnis fest, in dem der Webserver nach Dateien sucht. In Zeile 6 wird sichergestellt, dass bei Zugriff auf das Verzeichnis standardmäßig index.php geladen wird, falls kein anderer Dateiname angegeben wurde. Der \gls{php}-Code wird in Zeile 9 als Konfigurationsdatei gespeichert. Inhaltlich wurde in \ref{lst:webindex} das komplette Template erklärt. Wichtig ist hier die Verwendung von Variablen wie \texttt{v.dbHost} um die Zugangsdaten einzubinden. Um die Datei an den vom Webserver erwarteten Ort erreichbar zu machen, wird in Zeile 14 ein Bind-Mount konfiguriert.
 
 \begin{lstlisting}[caption={Erweiterung für Datenbank mit NixOS}]
 services.mysql = {
@@ -923,8 +923,7 @@ services.mysql = {
 };
 \end{lstlisting}
 
-Zwar existiert in NixOS mit ensureUsers eine eigene Option zur Definition von Datenbankbenutzern, doch ist es derzeit nicht möglich, ein Passwort darüber zu setzen. Um vollständige SQL-Konfigurationen inklusive Authentifizierung abzubilden, ist ein manuell formulierter initialScript nötig.
-
+Die zweite Maschine übernimmt die Rolle der Datenbank. In Zeile 2 wird der Dienst aktiviert, und Zeile 3 legt explizit fest, dass die MariaDB-Variante von MySQL verwendet werden soll. Diese Einstellung in Zeile 4 erlaubt Verbindungen auf allen Netzwerkinterfaces, was für den Zugriff durch den Webserver notwendig ist. Dafür gibt es bei NixOS direkt eine eigene Option. Zwar existiert in NixOS mit \texttt{ensureUsers} eine eigene Option zur Definition von Datenbankbenutzern, doch ist es derzeit nicht möglich, ein Passwort darüber zu setzen. Um vollständige SQL-Konfigurationen inklusive Authentifizierung abzubilden, ist ein manuell formulierter initialScript nötig. Ab Zeile 5 wird dieses Script festgelegt. Es legt die Datenbank, Tabelle und Benutzer an und erteilt die notwendigen Rechte. 
 
 \section{Use Case 3: Skalierung mit Load Balancer}
 
@@ -1040,7 +1039,7 @@ Die Konfiguration definiert einen einfachen HTTP-Proxy mit einem Frontend auf Po
 
 \subsection{Umsetzung mit Nix}
 
-Von der VM werden drei weitere Klons angelegt und die Web-Konfigurationsdatei eingefügt. Die zweite VM ist immer noch für die Datenbank zuständig und die erste wird dann zum LB.
+Zur Umsetzung des Load Balancing wird die erste VM, die bisher als Webserver diente, zum Load Balancer. Anschließend werden drei weitere \gls{vm}s erstellt, auf denen die bereits entwickelte Web-Konfiguration aus Use Case 2 übernommen wird. Die Verteilung der eingehenden Anfragen übernimmt auch hier der Dienst \texttt{HAProxy}. In NixOS lässt sich dieser in wenigen Zeilen aktivieren und konfigurieren:
 
 \begin{lstlisting}[caption={Erweiterung für HAProxy bei NixOS}]
 services.haproxy = {
@@ -1058,6 +1057,8 @@ services.haproxy = {
   '';
 };
 \end{lstlisting}
+
+In Zeile 2 wird der Dienst \texttt{haproxy} aktiviert. Die Funktionsweise der HAProxy-Konfiguration wurde bereits in den vorherigen Kapiteln beschrieben. Eine Ergänzung des Web-Templates wie im Snippet~\ref{lst:ip-anzeige} zeigt auch hier den erwünschten Effekt.
 
 \chapter{Evaluation von Automatisierungstools}
 \section{Zeiteffizienz}
