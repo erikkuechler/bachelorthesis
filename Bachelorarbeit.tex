@@ -522,8 +522,49 @@ runinterval = 30m
 Nachdem die \texttt{puppet.conf} bearbeitet wurde, kann der Agent mit \texttt{systemctl start puppet} gestartet werden. Der Server empfängt daraufhin einen neuen Zertifikatsantrag mit dem Namen \texttt{agent1}, der manuell über \texttt{puppetserver ca sign --certname agent1} freigegeben wird. Zurück auf dem Agent lässt sich die erfolgreiche Einrichtung mit dem Befehl \texttt{puppet ssl bootstrap} verifizieren.
 
 \subsection{Ersteinrichtung von Nix}
+\label{sec:setup-nix}
 
-Platzhalter
+Für die Verwendung von NixOS wird zunächst ein Installations-\gls{iso} von der offiziellen Webseite\footnote{\url{https://nixos.org/download}} heruntergeladen und in Proxmox als Installationsmedium eingebunden. Anschließend wird eine neue virtuelle Maschine erstellt. Nach dem Start der \gls{vm} wird der grafische NixOS-Installer verwendet. 
+
+\begin{lstlisting}[caption={Startversion von configuration.nix}]
+{ config, pkgs, ... }:
+let v = import ./vars.nix;
+in {
+  imports = [ ./hardware-configuration.nix ];
+  boot.loader.grub.enable = true;
+  boot.loader.grub.device = "/dev/sda";
+  networking.hostName = "nixos1"; 
+  networking.interfaces.ens18.ipv4.addresses = [{
+    address = "192.168.100.20";
+    prefixLength = 24;
+  }];
+  networking.defaultGateway = "192.168.100.1";
+  networking.nameservers = [ "8.8.8.8" ];
+  networking.firewall.allowedTCPPorts = [ 22 80 3306 ];
+  time.timeZone = "Europe/Berlin";
+  i18n.defaultLocale = "de_DE.UTF-8";
+  console.keyMap = "de";
+  services.openssh = {
+    enable = true;
+    permitRootLogin = "yes";
+  };
+  users.users.root.openssh.authorizedKeys.keys = [
+    "ssh-rsa ..."
+  ];
+  system.stateVersion = "25.05";
+}
+\end{lstlisting}
+
+Nach erfolgreicher Installation wird die Datei \texttt{configuration.nix} bearbeitet. Das Snippet zeigt eine kompakte Startversion dieser Konfigurationsdatei. In Zeile 2 wird die Datei \texttt{vars.nix} importiert, die Variablen beinhaltet. In Zeile 4 wird die Hardware-Konfiguration importiert, die während der Installation automatisch erstellt wurde. Ab Zeile 5 folgt die Konfiguration des Bootloaders GRUB.
+
+Die Netzwerkparameter werden in Zeile 7 bis 14 definiert. Neben einem statischen Hostnamen und einer festen IPv4-Adresse werden auch das Standardgateway und ein öffentlicher DNS-Server angegeben. In Zeile 13 wird die Firewall auf die notwendigen Ports beschränkt: \texttt{22} für SSH, \texttt{80} für HTTP und \texttt{3306} für MySQL.
+
+Zeile 15 bis 17 legen Zeitzone und Tastaturlayout auf deutsch fest. Der \gls{ssh}-Dienst wird in Zeile 19 aktiviert und so konfiguriert, dass eine Anmeldung mit dem Root-Konto erlaubt ist (Zeile 20). Der öffentliche \gls{ssh}-Schlüssel für Root wird in Zeile 23 eingetragen und ermöglichen so einen passwortlosen Zugang.
+
+Zuletzt wird die Systemversion angegeben. Dieser Wert muss dem Stand der verwendeten NixOS-Version entsprechen und sollte bei Upgrades angepasst werden.
+
+Diese Konfiguration wird im weiteren Verlauf als Grundlage für alle NixOS-Maschinen verwendet. Es werden dann weitere Klone dieser \gls{vm} erstellt. Bei der Umsetzung der Anwendungsfälle wird die configuration.nix individuell um die benötigten Konfigurationen ergänzt.
+
 
 \section{Use Case 1: Statischer Webserver}
 
@@ -568,7 +609,7 @@ Im nächsten Schritt (Zeile 10 bis 17) wird die Webseite bereitgestellt. Dazu ve
 
 \subsection{Umsetzung mit Puppet}
 
-Zur Umsetzung des zweiten Anwendungsfalls bei Puppet wird ein Manifest erstellt. Das Zielsystem \texttt{agent1} wurde in \ref{sec:setup-puppet} bereits angelegt. 
+Zur Umsetzung des ersten Anwendungsfalls bei Puppet wird ein Manifest erstellt. Das Zielsystem \texttt{agent1} wurde in \ref{sec:setup-puppet} bereits angelegt. 
 
 \begin{lstlisting}[caption={production/manifests/site.pp}]
 node 'agent1' {
@@ -594,6 +635,29 @@ Die Bereitstellung der Webseite erfolgt ab Zeile 5 über eine \texttt{file}-Ress
 Sobald das Manifest gespeichert ist, kann der Agent manuell mit \texttt{puppet agent --test} ausgeführt werden. Dadurch wird das Manifest angewendet und sowohl der Webserver als auch die Beispielseite in dem Container mit \texttt{agent1} eingerichtet.
 
 \subsection{Umsetzung mit Nix}
+
+Die Umsetzung in NixOS erfolgt durch eine gezielte Erweiterung der bestehenden \texttt{configuration.nix}. Die entsprechende \gls{vm} wurde in \ref{sec:setup-nix} angelegt.
+
+\begin{lstlisting}[caption={Erweiterung für statischen Webserver mit NixOS}]
+services.httpd = { 
+  enable = true;
+  virtualHosts."localhost" = { documentRoot = "/var/www/html"; }; 
+};
+environment.etc."index.html".text = "<h1>Hallo Welt</h1>";
+fileSystems."/var/www/html/index.html" = {
+  device = "/etc/index.html";
+  options = [ "bind" ];
+};
+\end{lstlisting}
+
+In Zeile 1–4 wird der Webserver über die Option \texttt{services.httpd.enable} aktiviert. Zusätzlich wird mit dem Eintrag \texttt{virtualHosts."localhost"} ein virtueller Host konfiguriert. Dieser lauscht auf Anfragen an \texttt{localhost} und verwendet das Verzeichnis \texttt{/var/www/html}.
+
+Im Anschluss wird in Zeile 5 mit Hilfe der Option \texttt{environment} eine statische Datei erzeugt. Diese landet standardmäßig im Verzeichnis \texttt{etc}.
+
+Da der Webserver seine Dateien im Verzeichnis \texttt{/var/www/html} erwartet, muss die erstellte Datei \texttt{index.html} an diesen Ort gelinkt werden. Dies geschieht in Zeile 6–9 mithilfe der Option \texttt{fileSystems}. Der Bind-Mount bewirkt, dass \texttt{/etc/index.html} systemweit zusätzlich unter \texttt{/var/www/html/index.html} sichtbar wird. Die Angabe \texttt{device} verweist hierbei auf die Quelldatei, während \texttt{options = ["bind"]} explizit den Mount-Typ festlegt.
+
+Die Konfiguration wird anschließend mit dem folgenden Befehl \texttt{nixos-rebuild switch} aktiviert.
+
 
 \section{Use Case 2: Integration von Datenbank}
 
@@ -824,6 +888,44 @@ Um den Zugriff aus dem Netzwerk zu ermöglichen, wird die IP-Adresse \texttt{0.0
 
 \subsection{Umsetzung mit Nix}
 
+In die Datei \texttt{vars.nix} werden die Variablen \texttt{dbHost}, \texttt{dbName}, \texttt{dbUser} und \texttt{dbPassword} eingetragen.
+
+\begin{lstlisting}[caption={Erweiterung für dynamischen Webserver mit NixOS}]
+services.httpd = { 
+  enable = true;
+  enablePHP = true;
+  virtualHosts."localhost" = { 
+    documentRoot = "/var/www/html"; 
+    extraConfig = '' DirectoryIndex index.php '';
+  };
+};
+environment.etc."index.php".text = ''
+  <?php
+  $pdo = new PDO('mysql:host=${v.dbHost};dbname=${v.dbName}', '${v.dbUser}', '${v.dbPassword}');
+  // ... (PHP-Code wie zuvor)
+'';
+fileSystems."/var/www/html/index.php" = {
+  device = "/etc/index.php";
+  options = [ "bind" ];
+};
+\end{lstlisting}
+
+Es wird ein weiterer Klon angelegt für die DB.
+
+\begin{lstlisting}[caption={Erweiterung für Datenbank mit NixOS}]
+services.mysql = {
+  enable = true;
+  package = pkgs.mariadb;
+  settings.mysqld.bind-address = "0.0.0.0";
+  initialScript = pkgs.writeText "init.sql" '' 
+    CREATE DATABASE IF NOT EXISTS ${v.dbName}; USE ${v.dbName}; CREATE TABLE IF NOT EXISTS eintraege ( id INT AUTO_INCREMENT PRIMARY KEY, text VARCHAR(255) NOT NULL ); CREATE USER IF NOT EXISTS '${v.dbUser}'@'%' IDENTIFIED BY '${v.dbPassword}'; GRANT ALL PRIVILEGES ON ${v.dbName}.* TO '${v.dbUser}'@'%'; FLUSH PRIVILEGES;  
+  '';
+};
+\end{lstlisting}
+
+Zwar existiert in NixOS mit ensureUsers eine eigene Option zur Definition von Datenbankbenutzern, doch ist es derzeit nicht möglich, ein Passwort darüber zu setzen. Um vollständige SQL-Konfigurationen inklusive Authentifizierung abzubilden, ist ein manuell formulierter initialScript nötig.
+
+
 \section{Use Case 3: Skalierung mit Load Balancer}
 
 Der dritte Anwendungsfall fügt die Verteilung von Anfragen auf drei Webserver sowie den dafür notwendigen Load Balancer hinzu. Zur besseren Nachvollziehbarkeit wird auf jeder Webserverinstanz zusätzlich die IP-Adresse angezeigt. Die Abbildung~\ref{fig:uc3} zeigt wie in diesem Fall der dritte Webserver geantwortet hat. Das Roundrobin-Verfahren leitet der Reihe nach Anfragen an die 3 Server durch.
@@ -938,6 +1040,24 @@ Die Konfiguration definiert einen einfachen HTTP-Proxy mit einem Frontend auf Po
 
 \subsection{Umsetzung mit Nix}
 
+Von der VM werden drei weitere Klons angelegt und die Web-Konfigurationsdatei eingefügt. Die zweite VM ist immer noch für die Datenbank zuständig und die erste wird dann zum LB.
+
+\begin{lstlisting}[caption={Erweiterung für HAProxy bei NixOS}]
+services.haproxy = {
+  enable = true;
+  config = ''
+    defaults
+      mode http
+    frontend f
+      bind *:80
+      default_backend b
+    backend b
+      server w1 192.168.100.22:80
+      server w2 192.168.100.23:80
+      server w3 192.168.100.24:80
+  '';
+};
+\end{lstlisting}
 
 \chapter{Evaluation von Automatisierungstools}
 \section{Zeiteffizienz}
@@ -953,35 +1073,7 @@ Die Konfiguration definiert einen einfachen HTTP-Proxy mit einem Frontend auf Po
 \section{Zusammenfassung}
 \section{Ausblick}
 
-\chapter{DEMO CONTENT}
-\section{Eine Überschrift}
-Beginnen Sie einfach mit dem Schreiben Ihres Dokuments und verwenden Sie die Schaltfläche Neu kompilieren, um die aktualisierte PDF-Vorschau anzuzeigen. Beispiele für häufig verwendete Befehle und Funktionen sind unten aufgeführt, um Ihnen den Einstieg zu erleichtern. Sobald Sie sich mit dem Editor vertraut gemacht haben, finden Sie verschiedene Projekteinstellungen im Menu, das Sie über die Schaltfläche ganz oben links im Editor erreichen.
 
-\begin{figure}
-\centering
-\includegraphics[width=0.25\linewidth]{Abbildungen/frog.jpg}
-\caption{\label{fig:frog}This frog was uploaded via the file-tree menu.}
-\end{figure}
-
-\begin{lstlisting}[caption={Beispiel für Python-Code}]
----
-- name: Intro to Ansible Playbooks
-  hosts: all
-  become: true
-  tasks:
-    - name: Install cowsay
-      apt:
-        name: cowsay
-        state: present
-\end{lstlisting}
-
-\begin{lstlisting}[caption={Systemaktualisierung in NixOS}]
-sudo nixos-rebuild switch
-\end{lstlisting}
-
-Das Framework AngularJS wird intensiv verwendet. \cite{angularjs-dev-guide}
-
-Als zweites möchte ich etwas sinnloses schreiben.
 
 % Glossar
 \newpage
