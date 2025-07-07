@@ -1063,10 +1063,118 @@ services.haproxy = {
 In Zeile 2 wird der Dienst \texttt{haproxy} aktiviert. Die Funktionsweise der HAProxy-Konfiguration wurde bereits in den vorherigen Kapiteln beschrieben. Eine Ergänzung des Web-Templates wie im Snippet~\ref{lst:ip-anzeige} zeigt auch hier den erwünschten Effekt.
 
 \chapter{Evaluation von Automatisierungstools}
+
+In diesem Kapitel werden die drei Automatisierungstools Ansible, Puppet und Nix anhand definierter Kriterien systematisch bewertet. Die Einschätzung erfolgt auf Grundlage der praktischen Umsetzung der Use Cases sowie architektonischer Eigenschaften der Tools. Ziel ist es, Stärken und Schwächen sichtbar zu machen und Unterschiede in Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch vergleichend darzustellen.
+
 \section{Zeiteffizienz}
+
+Ansible zeigt die höchste Zeiteffizienz über alle Phasen. Puppet benötigt den größten Initialaufwand. NixOS ist beim Einstieg fordernd, bietet aber mittelfristig Vorteile durch Reproduzierbarkeit.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{3.2cm}|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
+\hline
+\textbf{Phase} & \textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
+\hline
+\textbf{Initiale Einrichtung} 
+& 
+Nur auf dem Management-Node. Schnell und agentenlos.
+& 
+Aufwendig: Server, Agent, Zertifikate und Namensauflösung.
+& 
+Einfacher Installer, aber funktionales Konzept erfordert Einarbeitung.
+\\
+\hline
+\textbf{Propagierung von Änderungen} 
+& 
+Playbooks gut lesbar, schnelle Wiederverwendung über Rollen.
+&
+Komplexe DSL, schnelle Wiederverwendung über Module.
+& 
+Deklarativ, nachvollziehbar. Aufwand bei Konfigurationslogik.
+\\
+\hline
+\textbf{Hinzufügen von Nodes} 
+& 
+Hosts schnell ins Inventory eintragen. Keine Extra-Software.
+& 
+Neuer Agent erfordert manuelle Zertifikatfreigabe.
+& 
+VMs klonen, Konfiguration leicht wiederverwendbar.
+\\
+\hline
+\end{tabular}
+\caption{Zeiteffizienz im Vergleich}
+\label{tab:zeiteffizienz}
+\end{table}
+
 \section{Benutzerfreundlichkeit}
+
+Die Syntax von Ansible ist besonders einfach lesbar. Puppet ist komplexer, aber mächtig. NixOS erfordert konzeptionelles Umdenken, weil die Konfiguration nicht nur einen Teil, sondern die gesamte Systemeinstellung des Hosts beschreibt.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
+\hline
+YAML-Syntax intuitiv verständlich auch für Anfänger.
+& 
+Anfangs komplex durch eigene DSL.
+& 
+Hohe Einstiegshürde durch funktionalen Ansatz.
+\\
+\hline
+\end{tabular}
+\caption{Benutzerfreundlichkeit im Vergleich}
+\label{tab:benutzerfreundlichkeit}
+\end{table}
+
 \section{Wartbarkeit}
+
+Puppet ist durch zentrale Steuerung und die Trennung von Code und Daten besonders wartungsfreundlich. NixOS erlaubt Rollbacks und saubere Änderungen, ist aber anspruchsvoll in der Handhabung. Ansible ist gut strukturiert, hat aber keinen Überblick über den Zustand der Systeme nach der Ausführung.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
+\hline
+Gut strukturiert über Rollen. Veränderungen werden nicht sofort automatisch erkannt.
+& 
+Zentrale Steuerung, klare Trennung von Code und Daten durch Hiera. Gut skalierbar bei klarer Struktur.
+& 
+Bei jeder Änderung entsteht eine neue Version zu der Rollbacks möglich sind. Komplex in der Anwendung.
+\\
+\hline
+\end{tabular}
+\caption{Wartbarkeit im Vergleich}
+\label{tab:wartbarkeit}
+\end{table}
+
+
 \section{Ressourcenverbrauch}
+
+Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet belastet die Systeme dauerhaft durch laufende Agenten und regelmäßige Abfragen. NixOS benötigt bei der Anwendung von Änderungen temporär mehr Systemressourcen, verhält sich im laufenden Betrieb ganz normal.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
+\hline
+Agentenlos und nur bei Ausführung aktiv.
+& 
+Agent läuft dauerhaft im Hintergrund.
+& 
+Rechenzeit für Builds.
+\\
+\hline
+\end{tabular}
+\caption{Ressourcenverbrauch im Vergleich}
+\label{tab:ressourcenverbrauch}
+\end{table}
+
 
 \chapter{Diskussion}
 \section{Interpretation der Ergebnisse}
@@ -1087,6 +1195,11 @@ In Zeile 2 wird der Dienst \texttt{haproxy} aktiviert. Die Funktionsweise der HA
 \newpage
 \addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
 \listoffigures
+
+% Tabellenverzeichnis
+\newpage
+\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
+\listoftables
 
 % Source Code
 \newpage
