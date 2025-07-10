@@ -1,0 +1,6 @@
+{
+  dbHost = "";
+  dbName = "";
+  dbUser = "";
+  dbPassword = "";
+}

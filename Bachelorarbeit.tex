@@ -177,12 +177,11 @@ Die Automatisierung von IT-Infrastruktur hat sich in den letzten Jahren zu einem
 
 Zahlreiche Werkzeuge mit teils erheblich unterschiedlichen Ansätzen, Paradigmen und Zielgruppen wurden in diesem Zusammenhang entwickelt. Während einige Tools deklarative Modelle verfolgen und weitgehend agentenlos arbeiten, setzen andere auf prozedurale Beschreibungen und zentrale Steuerungseinheiten. Für IT-Teams und Entscheider kann die Auswahl solcher Werkzeuge eine Herausforderung darstellen, insbesondere vor dem Hintergrund unterschiedlicher Einsatzszenarien.
 
-
 \section{Hintergrund und Motivation}
 
 Diese Arbeit richtet sich vor allem an Unternehmen, die große Mengen an Servern verwalten, wie beispielsweise Hosting-Anbieter und Cloud-Service-Provider. Durch ein besseres Verständnis der verfügbaren Automatisierungstools können sie fundierte Entscheidungen treffen, welche Technologie am besten geeignet ist, um ihre Infrastruktur effizient und skalierbar zu verwalten. 
 
-Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible ist mit über 65.000 GitHub-Stars (Stand: Mai 2025)\footnote{\url{https://github.com/ansible/ansible}} das populärste der drei Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert. Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz. Nix ist eine neuartige Alternative. Dieser Innovationscharakter eröffnet die Möglichkeit, im Rahmen dieser Arbeit eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
+Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible ist mit über 65.000 GitHub-Stars (Stand: Mai 2025)\footnote{\url{https://github.com/ansible/ansible}} das populärste der drei Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert. Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz. Beispiele sind Walmart, Salesforce und die U.S. government agency.\footnote{\url{https://www.puppet.com/customers}} Nix ist eine neuartige Alternative. Dieser Innovationscharakter eröffnet die Möglichkeit, im Rahmen dieser Arbeit eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
 
 \section{Zielsetzung}
 Das Ziel der Arbeit ist es, die drei ausgewählten Automatisierungstools anhand definierter Kriterien zu untersuchen und zu vergleichen. 
@@ -1070,110 +1069,71 @@ In diesem Kapitel werden die drei Automatisierungstools Ansible, Puppet und Nix 
 
 Ansible zeigt die höchste Zeiteffizienz über alle Phasen. Puppet benötigt den größten Initialaufwand. NixOS ist beim Einstieg fordernd, bietet aber mittelfristig Vorteile durch Reproduzierbarkeit.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{|p{3.2cm}|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
-\hline
-\textbf{Phase} & \textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
-\hline
+
 \textbf{Initiale Einrichtung} 
-& 
-Nur auf dem Management-Node. Schnell und agentenlos.
-& 
-Aufwendig: Server, Agent, Zertifikate und Namensauflösung.
-& 
-Einfacher Installer, aber funktionales Konzept erfordert Einarbeitung.
-\\
-\hline
+
+Ansible: Nur auf dem Management-Node. Schnell und agentenlos.
+
+Puppet: Aufwendig: Server, Agent, Zertifikate und Namensauflösung.
+
+NixOS: Einfacher Installer, aber funktionales Konzept erfordert Einarbeitung.
+
 \textbf{Propagierung von Änderungen} 
-& 
-Playbooks gut lesbar, schnelle Wiederverwendung über Rollen.
-&
-Komplexe DSL, schnelle Wiederverwendung über Module.
-& 
-Deklarativ, nachvollziehbar. Aufwand bei Konfigurationslogik.
-\\
-\hline
+
+Ansible: Playbooks gut lesbar, schnelle Wiederverwendung über Rollen.
+
+Puppet: Komplexe DSL, schnelle Wiederverwendung über Module.
+
+NixOS: Deklarativ, nachvollziehbar. Aufwand bei Konfigurationslogik.
+
 \textbf{Hinzufügen von Nodes} 
-& 
-Hosts schnell ins Inventory eintragen. Keine Extra-Software.
-& 
-Neuer Agent erfordert manuelle Zertifikatfreigabe.
-& 
-VMs klonen, Konfiguration leicht wiederverwendbar.
-\\
-\hline
-\end{tabular}
-\caption{Zeiteffizienz im Vergleich}
-\label{tab:zeiteffizienz}
-\end{table}
+
+Ansible: Hosts schnell ins Inventory eintragen. Keine Extra-Software.
+
+Puppet: Neuer Agent erfordert manuelle Zertifikatfreigabe.
+
+NixOS: VMs klonen, Konfiguration leicht wiederverwendbar.
+
 
 \section{Benutzerfreundlichkeit}
 
-Die Syntax von Ansible ist besonders einfach lesbar. Puppet ist komplexer, aber mächtig. NixOS erfordert konzeptionelles Umdenken, weil die Konfiguration nicht nur einen Teil, sondern die gesamte Systemeinstellung des Hosts beschreibt.
+Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Code erfasst, der im Rahmen der praktischen Implementierung der Use Cases entstanden ist. Erfasst wurden dabei ausschließlich die effektiven, nicht-kommentierten und nicht-leeren Zeilen der Dateien. Das Maß ist somit nicht absolut, sondern abhängig von der konkreten Umsetzung in dieser Arbeit. Eine identische Aufgabe könnte theoretisch auch mit mehr oder weniger Codezeilen realisiert werden, etwa durch den Einsatz zusätzlicher Module oder Funktionen. Die Messung erlaubt dennoch einen relativen Vergleich des typischen Codeumfangs bei gleichwertiger Zielsetzung.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
-\hline
-\textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
-\hline
-YAML-Syntax intuitiv verständlich auch für Anfänger.
-& 
-Anfangs komplex durch eigene DSL.
-& 
-Hohe Einstiegshürde durch funktionalen Ansatz.
-\\
-\hline
-\end{tabular}
-\caption{Benutzerfreundlichkeit im Vergleich}
-\label{tab:benutzerfreundlichkeit}
-\end{table}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=1\textwidth]{Abbildungen/codezeilenvergleich.png}
+  \caption{Codezeilen pro Use Case und Tool}
+  \label{fig:benutzerfreundlichkeit}
+\end{figure}
+
+Abbildung \ref{fig:benutzerfreundlichkeit} zeigt, dass die Anzahl der geschriebenen Zeilen im Fall von NixOS durchgehend höher ausfällt als bei Ansible oder Puppet. Dieser Befund ist objektiv messbar und zieht sich durch alle drei Use Cases. Eine mögliche Ursache liegt darin, dass in der \texttt{configuration.nix} nicht nur die spezifische Aufgabe (z. B. Bereitstellung eines Webservers), sondern die gesamte Systemkonfiguration abgebildet wird. Dazu zählen unter anderem Netzwerkeinstellungen, Tastaturlayout und Zeitzone. In anderen Tools wie Ansible oder Puppet sind diese Aspekte außerhalb der betrachteten Implementierung geregelt.
+
+Während Puppet im ersten Use Case weniger Codezeilen erforderte, liegen die Werte in den Use Cases 2 und 3 sehr nah beieinander. Dies lässt sich dadurch erklären, dass beide Tools von wiederverwendbaren Strukturen wie Rollen oder Modulen profitieren.
+
+Der subjektive Eindruck bei der Implementierung hat sich unterschieden. Ansible fiel durch seine auf \gls{yaml} basierenden Syntax als besonders eingängig und intuitiv auf. Puppet war durch seine eigene \gls{dsl} komplexer. NixOS hatte durch seinen funktionalen Ansatz eine größere Einstiegshürde.
 
 \section{Wartbarkeit}
 
 Puppet ist durch zentrale Steuerung und die Trennung von Code und Daten besonders wartungsfreundlich. NixOS erlaubt Rollbacks und saubere Änderungen, ist aber anspruchsvoll in der Handhabung. Ansible ist gut strukturiert, hat aber keinen Überblick über den Zustand der Systeme nach der Ausführung.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
-\hline
-\textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
-\hline
-Gut strukturiert über Rollen. Veränderungen werden nicht sofort automatisch erkannt.
-& 
-Zentrale Steuerung, klare Trennung von Code und Daten durch Hiera. Gut skalierbar bei klarer Struktur.
-& 
-Bei jeder Änderung entsteht eine neue Version zu der Rollbacks möglich sind. Komplex in der Anwendung.
-\\
-\hline
-\end{tabular}
-\caption{Wartbarkeit im Vergleich}
-\label{tab:wartbarkeit}
-\end{table}
+Ansible: Gut strukturiert über Rollen. Veränderungen werden nicht sofort automatisch erkannt.
+
+Puppet: Zentrale Steuerung, klare Trennung von Code und Daten durch Hiera. Gut skalierbar bei klarer Struktur.
+
+NixOS: Bei jeder Änderung entsteht eine neue Version zu der Rollbacks möglich sind. Komplex in der Anwendung.
 
 
 \section{Ressourcenverbrauch}
+% Wissenschaftliche Quelle suchen, dass schlecht vergleichbar.
 
 Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet belastet die Systeme dauerhaft durch laufende Agenten und regelmäßige Abfragen. NixOS benötigt bei der Anwendung von Änderungen temporär mehr Systemressourcen, verhält sich im laufenden Betrieb ganz normal.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{|p{4cm}|p{4cm}|p{4cm}|}
-\hline
-\textbf{Ansible} & \textbf{Puppet} & \textbf{NixOS} \\
-\hline
-Agentenlos und nur bei Ausführung aktiv.
-& 
-Agent läuft dauerhaft im Hintergrund.
-& 
-Rechenzeit für Builds.
-\\
-\hline
-\end{tabular}
-\caption{Ressourcenverbrauch im Vergleich}
-\label{tab:ressourcenverbrauch}
-\end{table}
+Ansible: Agentenlos und nur bei Ausführung aktiv.
+
+Puppet: Agent läuft dauerhaft im Hintergrund.
+
+NixOS: Rechenzeit für Builds.
+
 
 
 \chapter{Diskussion}
