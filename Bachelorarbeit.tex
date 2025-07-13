@@ -1101,7 +1101,7 @@ Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Co
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=1\textwidth]{Abbildungen/codezeilenvergleich.png}
+  \includegraphics[width=0.9\textwidth]{Abbildungen/codezeilenvergleich.png}
   \caption{Codezeilen pro Use Case und Tool}
   \label{fig:benutzerfreundlichkeit}
 \end{figure}
@@ -1124,17 +1124,23 @@ NixOS: Bei jeder Änderung entsteht eine neue Version zu der Rollbacks möglich 
 
 
 \section{Ressourcenverbrauch}
-% Wissenschaftliche Quelle suchen, dass schlecht vergleichbar.
 
-Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet belastet die Systeme dauerhaft durch laufende Agenten und regelmäßige Abfragen. NixOS benötigt bei der Anwendung von Änderungen temporär mehr Systemressourcen, verhält sich im laufenden Betrieb ganz normal.
+Zur Bewertung des Ressourcenverbrauchs wurde Use Case 1 ausgewählt, da dieser nur ein Zielsystem benötigt. Die Messung erfolgte sekündlich über die API von Proxmox. Abbildung~\ref{fig:ressourcenverbrauch} zeigt den Verlauf der Gesamtauslastung der \gls{lxc}-Container von Ansible und Puppet sowie der \gls{vm} mit NixOS. Bei Tools mit getrennten Komponenten wurden diese separat betrachtet.
 
-Ansible: Agentenlos und nur bei Ausführung aktiv.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Abbildungen/ressourcenverbrauch.png}
+  \caption{Auslastung von CPU und RAM bei Use Case 1}
+  \label{fig:ressourcenverbrauch}
+\end{figure}
 
-Puppet: Agent läuft dauerhaft im Hintergrund.
+Im Fall von Ansible ist zunächst ein Anstieg der CPU-Auslastung auf der Management Node zu beobachten, was auf den dortigen Start des Playbooks zurückzuführen ist. Kurz darauf steigt die Auslastung auch auf dem Zielsystem an. Während der Konfiguration wurde dort ein kurzfristiger CPU-Peak von etwa 50\,\% eines Kerns erreicht. Nach Abschluss des Vorgangs ging die Auslastung auf beiden Systemen wieder zurück.
 
-NixOS: Rechenzeit für Builds.
+Bei Puppet sind auf dem Zielsystem zwei größere getrennte Lastspitzen aufgetreten. In der Phase dazwischen ist auf dem Puppetserver eine erhöhte CPU-Auslastung erkennbar, was darauf hindeutet, dass in diesem Zeitraum der Konfigurationskatalog generiert wurde. Die maximale CPU-Auslastung lag auf dem Zielsystem bei etwa 50\,\%, auf dem Puppetserver bei rund 100\,\% eines Kerns. Auffällig ist zudem, dass der Puppetserver auch im Leerlauf viel Arbeitsspeicher belegt hat, unabhängig von der aktiven Ausführung.
 
+Bei NixOS zeigt sich zum Start des Build-Prozesses ein Anstieg der CPU-Last, der sich über einen längeren Zeitraum auf einem konstanten Niveau von etwa 50\,\% hält, bevor er nach Abschluss des Vorgangs wieder abfällt.
 
+Die Messergebnisse bestätigen teilweise die subjektive Erwartung vor der Durchführung des Experiments: Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet verursacht durch seine Architektur mit dauerhaft laufenden Diensten auch im Leerlauf einen hohen Ressourcenbedarf. NixOS zeigt wie erwartet einen temporär erhöhten Ressourcenverbrauch während des System-Rebuilds, der jedoch nicht dauerhaft anhält.
 
 \chapter{Diskussion}
 \section{Interpretation der Ergebnisse}
