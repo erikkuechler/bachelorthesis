@@ -1067,6 +1067,16 @@ In diesem Kapitel werden die drei Automatisierungstools Ansible, Puppet und Nix 
 
 \section{Zeiteffizienz}
 
+Ansible führt alles nacheinander aus, die anderen beiden machen parallele Verarbeitung. Messung aus Perspektive eines Administrators. Kleine Unterschiede auch durch Zeit für Verbindungsaufbau.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Abbildungen/zeiteffizienz_vergleich2.png}
+  \caption{Ausführungszeit pro Use Case und Tool}
+  \label{fig:zeiteffizienz}
+\end{figure}
+
+
 Ansible zeigt die höchste Zeiteffizienz über alle Phasen. Puppet benötigt den größten Initialaufwand. NixOS ist beim Einstieg fordernd, bietet aber mittelfristig Vorteile durch Reproduzierbarkeit.
 
 
@@ -1101,7 +1111,7 @@ Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Co
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.9\textwidth]{Abbildungen/codezeilenvergleich.png}
+  \includegraphics[width=0.9\textwidth]{Abbildungen/codezeilen_vergleich.png}
   \caption{Codezeilen pro Use Case und Tool}
   \label{fig:benutzerfreundlichkeit}
 \end{figure}
@@ -1140,7 +1150,7 @@ Bei Puppet sind auf dem Zielsystem zwei größere getrennte Lastspitzen aufgetre
 
 Bei NixOS zeigt sich zum Start des Build-Prozesses ein Anstieg der CPU-Last, der sich über einen längeren Zeitraum auf einem konstanten Niveau von etwa 50\,\% hält, bevor er nach Abschluss des Vorgangs wieder abfällt.
 
-Die Messergebnisse bestätigen teilweise die subjektive Erwartung vor der Durchführung des Experiments: Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet verursacht durch seine Architektur mit dauerhaft laufenden Diensten auch im Leerlauf einen hohen Ressourcenbedarf. NixOS zeigt wie erwartet einen temporär erhöhten Ressourcenverbrauch während des System-Rebuilds, der jedoch nicht dauerhaft anhält.
+Die Messergebnisse bestätigen die subjektive Erwartung vor der Durchführung des Experiments: Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet verursacht durch seine Architektur mit dauerhaft laufenden Diensten auch im Leerlauf einen hohen Ressourcenbedarf. NixOS zeigt wie erwartet einen temporär erhöhten Ressourcenverbrauch während des System-Rebuilds, der jedoch nicht dauerhaft anhält.
 
 \chapter{Diskussion}
 \section{Interpretation der Ergebnisse}

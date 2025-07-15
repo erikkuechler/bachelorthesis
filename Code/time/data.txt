@@ -1,0 +1,65 @@
+ansible
+UC1, 12.201, 12.257, 11.845, 12.039, 11.302, 11.359, 11.268, 11.489, 11.556, 11.403
+UC2, 26.456, 25.270, 24.970, 25.523, 24.697, 24.406, 24.174, 24.779, 24.729, 24.004
+UC3, 36.014, 36.476, 36.426, 35.486, 36.446, 35.830, 35.823, 36.031, 35.520, 35.670
+
+puppet
+UC1, 13.858, 12.317, 12.071, 11.760, 11.659, 11.488, 11.673, 11.436, 11.605, 11.261
+UC2, 12.975, 12.795, 12.873, 12.843, 12.528, 12.717, 12.333, 12.157, 12.520, 12.297
+UC3, 16.067, 15.376, 15.845, 15.216, 14.963, 15.269, 15.467, 15.595, 15.798, 15.281
+
+nixos
+UC1, 16.241, 16.204, 16.214, 16.817, 16.310, 16.420, 16.539, 16.823, 16.055, 16.578
+UC2, 18.330, 18.946, 18.082, 18.830, 18.596, 18.383, 18.354, 18.325, 18.158, 18.685
+UC3, 19.591, 19.723, 19.851, 19.706, 19.456, 19.527, 19.158, 19.594, 19.578, 19.746
+
+
+
+
+
+WEB
+apt remove apache2 -y && rm /var/www/html/index.php && rm -rf /opt/puppetlabs/puppet/cache/*
+
+DB
+apt remove mariadb-server -y && rm -rf /opt/puppetlabs/puppet/cache/*
+
+LB
+apt remove haproxy -y && rm -rf /opt/puppetlabs/puppet/cache/*
+
+
+
+bash -c '
+  ssh root@192.168.100.20 "mv /etc/nixos/configuration.nix /etc/nixos/configuration.nix.temp && mv /etc/nixos/configuration.nix.bak /etc/nixos/configuration.nix && mv /etc/nixos/configuration.nix.temp /etc/nixos/configuration.nix.bak" &
+  ssh root@192.168.100.21 "mv /etc/nixos/configuration.nix /etc/nixos/configuration.nix.temp && mv /etc/nixos/configuration.nix.bak /etc/nixos/configuration.nix && mv /etc/nixos/configuration.nix.temp /etc/nixos/configuration.nix.bak" &
+  ssh root@192.168.100.22 "mv /etc/nixos/configuration.nix /etc/nixos/configuration.nix.temp && mv /etc/nixos/configuration.nix.bak /etc/nixos/configuration.nix && mv /etc/nixos/configuration.nix.temp /etc/nixos/configuration.nix.bak" &
+  ssh root@192.168.100.23 "mv /etc/nixos/configuration.nix /etc/nixos/configuration.nix.temp && mv /etc/nixos/configuration.nix.bak /etc/nixos/configuration.nix && mv /etc/nixos/configuration.nix.temp /etc/nixos/configuration.nix.bak" &
+  ssh root@192.168.100.24 "mv /etc/nixos/configuration.nix /etc/nixos/configuration.nix.temp && mv /etc/nixos/configuration.nix.bak /etc/nixos/configuration.nix && mv /etc/nixos/configuration.nix.temp /etc/nixos/configuration.nix.bak" &
+  wait
+'
+
+
+time bash -c '
+  ssh root@192.168.100.20 "source /etc/profile; nixos-rebuild switch" &
+  ssh root@192.168.100.21 "source /etc/profile; nixos-rebuild switch" &
+  ssh root@192.168.100.22 "source /etc/profile; nixos-rebuild switch" &
+  ssh root@192.168.100.23 "source /etc/profile; nixos-rebuild switch" &
+  ssh root@192.168.100.24 "source /etc/profile; nixos-rebuild switch" &
+  wait
+'
+
+
+
+
+
+time bash -c '
+  ssh root@192.168.100.11 "/opt/puppetlabs/bin/puppet agent --test" &
+  ssh root@192.168.100.12 "/opt/puppetlabs/bin/puppet agent --test" &
+  ssh root@192.168.100.13 "/opt/puppetlabs/bin/puppet agent --test" &
+  ssh root@192.168.100.14 "/opt/puppetlabs/bin/puppet agent --test" &
+  ssh root@192.168.100.15 "/opt/puppetlabs/bin/puppet agent --test" &
+  wait
+'
+
+
+
+
