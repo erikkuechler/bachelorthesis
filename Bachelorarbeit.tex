@@ -234,7 +234,7 @@ Kief Morris definiert \gls{iac} als Konzept zur Automatisierung von IT-Infrastru
 
 Bevor sich \gls{iac} etablierte, mussten Administratoren Server und Infrastrukturkomponenten von Hand einrichten. Die Angst vor unbeabsichtigten Änderungen, Systemausfällen oder dem Ausfall von Schlüsselpersonen mit exklusivem Wissen war weit verbreitet \cite[S.~6]{brikman_terraform_2019}.
 
-Softwareanwendungen wurden früher meist als monolithische Einheiten in einer einheitlichen Umgebung betrieben. Moderne und internetbasierte Systeme bestehen heute aus einer Vielzahl voneinander abhängiger Komponenten. Diese lassen sich nicht mehr zentral und manuell verwalten. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz \cite[S.~86-87]{spinellis_dont_2012}.
+Softwareanwendungen wurden früher meist als monolithische Einheiten in einer Standardumgebung betrieben. Heute bestehen moderne und internetbasierte Systeme aus vielen voneinander abhängigen Komponenten, die sich nicht mehr als monolithischer Block kontrollieren lassen. Um diesen gestiegenen Anforderungen gerecht zu werden, kommen \gls{iac}-Tools zum Einsatz \cite[S.~86-87]{spinellis_dont_2012}.
 
 Dadurch ergeben sich viele Vorteile. Die Definitionen von Infrastruktur lassen sich teamübergreifend weitergeben, reproduzierbar testen und in Versionskontrollsystemen verwalten \cite[S.~97]{ebert_devops_2016}.
 
@@ -259,15 +259,15 @@ Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne An
 Es lassen sich generell nach \citeA[S.~24-35]{brikman_terraform_2019} die folgenden 5 Kategorien von Automatisierungstools unterscheiden:
 
 \begin{itemize}
-	\item \textbf{Ad-hoc-Skripte:} Einfache, individuell erstellte Skripte (z.\,B. in Bash oder Python), mit denen man einzelne Aufgaben automatisiert. Schnell umsetzbar, bei wachsender Komplexität jedoch schwer zu strukturieren.
+	\item \textbf{Ad-hoc-Skripte:} Das sind einfache und individuell erstellte Skripte (z.\,B. in Bash oder Python), mit denen einzelne Aufgaben automatisiert werden. Sie sind schnell umsetzbar, bei wachsender Komplexität jedoch schwer zu strukturieren.
 	
-	\item \textbf{Konfigurationsmanagement-Tools:} Werkzeuge wie Ansible, Puppet oder Chef, die genutzt werden, um Software auf bestehenden Servern zu installieren und zu verwalten. Sie bieten strukturierte, wiederverwendbare Automatisierungslösungen.
+	\item \textbf{Konfigurationsmanagement-Tools:} Werkzeuge wie Ansible, Puppet oder Chef werden genutzt, um Software auf bestehenden Servern zu installieren und zu verwalten. Sie bieten strukturierte, wiederverwendbare Automatisierungslösungen.
 	
-	\item \textbf{Server-Templating-Tools:} Tools wie Docker, mit denen vollständige Abbilder von Servern erstellt werden. Diese Images enthalten Betriebssystem, Software und Konfiguration und können auf beliebig vielen Systemen ausgerollt werden.
+	\item \textbf{Server-Templating-Tools:} Mit Tools wie Docker lassen sich vollständige Abbilder von Servern erstellen. Diese Images enthalten Betriebssystem, Software und Konfiguration und können auf beliebig vielen Systemen ausgerollt werden.
 	
-	\item \textbf{Orchestrierungstools:} Werkzeuge wie Kubernetes, die für die Verwaltung laufender Systeme zuständig sind. Sie ermöglichen Funktionen wie automatische Skalierung, Lastverteilung, Service Discovery und Selbstheilung.
+	\item \textbf{Orchestrierungstools:} Werkzeuge wie Kubernetes sind für die Verwaltung laufender Systeme zuständig. Sie ermöglichen automatische Skalierung, Lastverteilung, Service Discovery und Selbstheilung.
 	
-	\item \textbf{Provisioning-Tools:} Tools wie Terraform oder CloudFormation, die zur Erstellung und Verwaltung der Infrastruktur selbst verwendet werden. Dazu zählen virtuelle Server, Netzwerke, Datenbanken und weitere Infrastrukturkomponenten.
+	\item \textbf{Provisioning-Tools:} Tools wie Terraform oder CloudFormation werden zur Erstellung und Verwaltung der Infrastruktur selbst verwendet. Dazu zählen virtuelle Server, Netzwerke, Datenbanken und weitere Infrastrukturkomponenten.
 \end{itemize}
 
 Bei Ansible und Puppet handelt es sich um Tools zum Konfigurationsmanagement. Nix lässt sich hier in keiner Kategorien einordnen, da es sich wie in Kapitel \ref{sec:nix} ersichtlich um ein gänzlich anderes Konzept handelt.
@@ -404,26 +404,19 @@ Die Bewertung der Tools erfolgt entlang von vier Kriterien. Diese sind Zeiteffiz
 
 \subsubsection*{Zeiteffizienz}
 
-Die Zeiteffizienz wird in drei Phasen unterteilt:
-
-\begin{itemize}
-    \item \textbf{Initiale Einrichtung:} Grundkonfiguration des Tools und der Erstellung einer minimalen lauffähigen Umgebung.
-    \item \textbf{Implementierung und Änderungen:} Umsetzung und Anpassung der Use Cases (z.\,B. Feature-Erweiterungen).
-    \item \textbf{Skalierung (Hinzufügen von Nodes):} Erweiterung der bestehenden Umgebung um zusätzliche Knoten.
-\end{itemize}
+Die Zeiteffizienz beschreibt, wie lange die Automatisierungsprozesse mit jedem Tool in verschiedenen Use Cases benötigen. Für jedes Tool und Use Case wird der Startbefehl manuell ausgelöst und die Ausführungsdauer gemessen.
 
 \subsubsection*{Benutzerfreundlichkeit}
 
-Zur Einschätzung der Benutzerfreundlichkeit wird die Menge und Komplexität des Codes analysiert.
+Zur Einschätzung der Benutzerfreundlichkeit wird die Menge und Komplexität des Codes analysiert. Dabei wird die Anzahl effektiver Codezeilen in den Projektverzeichnissen ermittelt.
 
 \subsubsection*{Wartbarkeit}
 
-Die Wartbarkeit bezieht sich auf die Fähigkeit, bestehende Konfigurationen effizient und fehlerfrei über längere Zeit hinweg zu pflegen.
+Die Wartbarkeit bezieht sich auf die Fähigkeit, bestehende Konfigurationen effizient und fehlerfrei über längere Zeit hinweg zu pflegen. Die Bewertung basiert auf Einschätzung der Architektur.
 
 \subsubsection*{Ressourcenverbrauch}
 
-Diese Einschätzung erfolgt auf Basis der Architekturmodelle. Agentenbasierte vs. agentenlose Kommunikation ist ein gutes Beispiel für eine Eigenschaft die dafür herangezogen werden kann.
-
+Der Ressourcenverbrauch beschreibt die Anforderungen an CPU und Arbeitsspeicher bei der Ausführung. Die Auslastung der relevanten Systeme wird vergleichen und ausgewertet.
 
 \chapter{Implementierung}
 
@@ -1067,7 +1060,7 @@ In diesem Kapitel werden die drei Automatisierungstools Ansible, Puppet und Nix 
 
 \section{Zeiteffizienz}
 
-Ansible führt alles nacheinander aus, die anderen beiden machen parallele Verarbeitung. Messung aus Perspektive eines Administrators. Kleine Unterschiede auch durch Zeit für Verbindungsaufbau.
+Zur Bewertung der Zeiteffizienz wurde die Ausführungsdauer jedes Tools in den drei definierten Use Cases gemessen. Die Messung erfolgte jeweils aus Sicht des Administrators, der den Prozess aktiv anstößt. Dafür wurde dem jeweiligen Befehl \texttt{time} vorangestellt. Als Ergebnis wurde die tatsächliche Ausführungszeit in Sekunden ausgegeben, bezogen auf die \texttt{real}-Zeit. Jede Konfiguration wurde zehnmal unter gleichen Bedingungen ausgeführt, sodass für jede Kombination aus Use Case und Tool eine Messreihe mit zehn Werten entstand.
 
 \begin{figure}[H]
   \centering
@@ -1076,38 +1069,13 @@ Ansible führt alles nacheinander aus, die anderen beiden machen parallele Verar
   \label{fig:zeiteffizienz}
 \end{figure}
 
+Die in Abbildung~\ref{fig:zeiteffizienz} dargestellten Mittelwerte zeigen, dass sich die Ausführungszeit zwischen den Tools unterscheidet. Während im ersten Use Case die Differenzen gering sind, zeigt sich ab Use Case 2 ein deutlicher Anstieg bei Ansible. Im dritten Use Case braucht Ansible im Mittel fast doppelt so langsam wie die anderen beiden Tools.
 
-Ansible zeigt die höchste Zeiteffizienz über alle Phasen. Puppet benötigt den größten Initialaufwand. NixOS ist beim Einstieg fordernd, bietet aber mittelfristig Vorteile durch Reproduzierbarkeit.
-
-
-\textbf{Initiale Einrichtung} 
-
-Ansible: Nur auf dem Management-Node. Schnell und agentenlos.
-
-Puppet: Aufwendig: Server, Agent, Zertifikate und Namensauflösung.
-
-NixOS: Einfacher Installer, aber funktionales Konzept erfordert Einarbeitung.
-
-\textbf{Propagierung von Änderungen} 
-
-Ansible: Playbooks gut lesbar, schnelle Wiederverwendung über Rollen.
-
-Puppet: Komplexe DSL, schnelle Wiederverwendung über Module.
-
-NixOS: Deklarativ, nachvollziehbar. Aufwand bei Konfigurationslogik.
-
-\textbf{Hinzufügen von Nodes} 
-
-Ansible: Hosts schnell ins Inventory eintragen. Keine Extra-Software.
-
-Puppet: Neuer Agent erfordert manuelle Zertifikatfreigabe.
-
-NixOS: VMs klonen, Konfiguration leicht wiederverwendbar.
-
+Dieser Effekt lässt sich objektiv dadurch erklären, dass Ansible standardmäßig alle Konfigurationsschritte sequentiell auf den Zielsystemen abarbeitet. Im Gegensatz dazu erfolgt die Verarbeitung bei Puppet durch parallel aktive Agenten und bei NixOS durch den gleichzeitigen Rebuild auf mehreren Hosts. Die Tools profitieren somit von paralleler Ausführung, was sich in der niedrigeren Gesamtdauer widerspiegelt.
 
 \section{Benutzerfreundlichkeit}
 
-Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Code erfasst, der im Rahmen der praktischen Implementierung der Use Cases entstanden ist. Erfasst wurden dabei ausschließlich die effektiven, nicht-kommentierten und nicht-leeren Zeilen der Dateien. Das Maß ist somit nicht absolut, sondern abhängig von der konkreten Umsetzung in dieser Arbeit. Eine identische Aufgabe könnte theoretisch auch mit mehr oder weniger Codezeilen realisiert werden, etwa durch den Einsatz zusätzlicher Module oder Funktionen. Die Messung erlaubt dennoch einen relativen Vergleich des typischen Codeumfangs bei gleichwertiger Zielsetzung.
+Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Code erfasst, der im Rahmen der praktischen Implementierung der Use Cases entstanden ist. Erfasst wurden dabei ausschließlich die effektiven, nicht-kommentierten und nicht-leeren Zeilen der Dateien. Eine identische Aufgabe könnte theoretisch auch mit mehr oder weniger Codezeilen realisiert werden, etwa durch den Einsatz zusätzlicher Module oder Funktionen. Die Messung erlaubt dennoch einen relativen Vergleich des typischen Codeumfangs bei gleichwertiger Zielsetzung.
 
 \begin{figure}[H]
   \centering
@@ -1124,14 +1092,13 @@ Der subjektive Eindruck bei der Implementierung hat sich unterschieden. Ansible 
 
 \section{Wartbarkeit}
 
-Puppet ist durch zentrale Steuerung und die Trennung von Code und Daten besonders wartungsfreundlich. NixOS erlaubt Rollbacks und saubere Änderungen, ist aber anspruchsvoll in der Handhabung. Ansible ist gut strukturiert, hat aber keinen Überblick über den Zustand der Systeme nach der Ausführung.
+Die Wartbarkeit bezieht sich auf die Fähigkeit, bestehende Konfigurationen zu pflegen. Im folgenden werden die 3 Werkzeuge anhand subjektiver Beobachtungen mit den Implementierungen in den drei Use Cases gegenübergestellt.
 
-Ansible: Gut strukturiert über Rollen. Veränderungen werden nicht sofort automatisch erkannt.
+Ansible erlaubt die Strukturierung durch Rollen. Veränderungen am Zielsystem werden nicht automatisch erkannt oder rückgemeldet. Damit ist Wiederverwendbarkeit zwar gegeben, Konsistenzprüfung aber nicht.
 
-Puppet: Zentrale Steuerung, klare Trennung von Code und Daten durch Hiera. Gut skalierbar bei klarer Struktur.
+Puppet unterstützt wartbare Konfigurationen durch Module und die Trennung von Logik und Variablen. Änderungen werden automatisch erkannt und bei Abweichungen korrigiert.
 
-NixOS: Bei jeder Änderung entsteht eine neue Version zu der Rollbacks möglich sind. Komplex in der Anwendung.
-
+NixOS ermöglicht durch sein versionsbasiertes System reproduzierbare Zustände und einfache Rollbacks. Änderungen sind nachvollziehbar dokumentiert.
 
 \section{Ressourcenverbrauch}
 
