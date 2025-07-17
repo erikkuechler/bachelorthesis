@@ -144,20 +144,18 @@
   description={Network Address Translation - Verfahren}
 }
 
-\includepdf[pages=1]{Deckblatt.pdf}
+\includepdf[pages=1]{Deckblatt2.pdf}
 \pagenumbering{gobble}
 
 \chapter*{Abstract}
 
 \textbf{Deutsch} \\
-Hier kommt der deutsche Abstract hin. \\
-Zum Beispiel eine kurze Zusammenfassung deiner Arbeit auf Deutsch.
+Während Ansible und Puppet zu etablierten Werkzeugen in der Automatisierung von Infrastruktur zählen, handelt es sich bei NixOS um eine Linux-Distribution, deren Konfiguration vollständig deklarativ erfolgt. Trotz ihrer unterschiedlichen Ansätze können alle drei Werkzeuge in der Praxis zur automatisierten Verwaltung von Systemen genutzt werden. Diese Arbeit stellt alle drei Werkzeuge gegenüber. Zur Evaluation wurden drei aufeinander aufbauende Anwendungsfälle implementiert, die von der Erstinstallation eines Webservers bis hin zu einem vollständigen Setup mit Datenbank und Load Balancer reichen. In Bezug auf die Zeiteffizienz zeigte Ansible die längste Ausführungszeit, da mehrere Plays standardmäßig nacheinander abgearbeitet werden. Im Kriterium der Benutzerfreundlichkeit erforderte NixOS den größten Codeumfang, da dort jedes System vollständig beschrieben werden musste. Bei der Wartbarkeit ermöglichten Puppet und Ansible Wiederverwendung über Module bzw. Rollen, während NixOS mit Rollbacks die Rückkehr zu vorherigen Zuständen erlaubt. Im Hinblick auf den Ressourcenverbrauch verursachte Puppet die größte dauerhafte Last, bedingt durch seine Master-Agent-Architektur. Die Ergebnisse zeigen, dass die Eignung eines Tools stark vom konkreten Anwendungsszenario abhängt.
 
 \vspace{1em}
 
 \textbf{English} \\
-Here goes the English abstract. \\
-For example, a short summary of your work in English.
+While Ansible and Puppet are established tools for infrastructure automation, NixOS is a Linux distribution with a fully declarative configuration model. Despite their different approaches, all three tools can be used in practice for the automated administration of systems. This paper compares all three tools. Three incremental use cases were implemented for evaluation, ranging from the initial installation of a web server to a complete setup with database and load balancer. In terms of time efficiency, Ansible showed the longest execution time, as several plays are processed one after the other by default. In terms of user-friendliness, NixOS required the largest amount of code, as each system had to be fully described. In terms of maintainability, Puppet and Ansible enabled reuse via modules or roles, while NixOS allows a return to previous states with rollbacks. In terms of resource consumption, Puppet caused the greatest permanent load due to its master agent architecture. The results indicate that the suitability of each tool strongly depends on the specific use case.
 
 \newpage
 
@@ -1071,7 +1069,9 @@ Zur Bewertung der Zeiteffizienz wurde die Ausführungsdauer jedes Tools in den d
 
 Die in Abbildung~\ref{fig:zeiteffizienz} dargestellten Mittelwerte zeigen, dass sich die Ausführungszeit zwischen den Tools unterscheidet. Während im ersten Use Case die Differenzen gering sind, zeigt sich ab Use Case 2 ein deutlicher Anstieg bei Ansible. Im dritten Use Case braucht Ansible im Mittel fast doppelt so langsam wie die anderen beiden Tools.
 
-Dieser Effekt lässt sich objektiv dadurch erklären, dass Ansible standardmäßig alle Konfigurationsschritte sequentiell auf den Zielsystemen abarbeitet. Im Gegensatz dazu erfolgt die Verarbeitung bei Puppet durch parallel aktive Agenten und bei NixOS durch den gleichzeitigen Rebuild auf mehreren Hosts. Die Tools profitieren somit von paralleler Ausführung, was sich in der niedrigeren Gesamtdauer widerspiegelt.
+Dieser Effekt lässt sich objektiv dadurch erklären, dass Ansible alle Konfigurationsschritte sequentiell auf den Zielsystemen abarbeitet. Im Gegensatz dazu erfolgt die Verarbeitung bei Puppet durch parallel aktive Agenten und bei NixOS durch den gleichzeitigen Rebuild auf mehreren Hosts. Die Tools profitieren somit von paralleler Ausführung, was sich in der niedrigeren Gesamtdauer widerspiegelt.
+
+Dieser Effekt lässt sich objektiv dadurch erklären, dass Ansible die definierten Plays nacheinander ausführt und dabei jeden Play-Block sequentiell abarbeitet. Innerhalb eines Plays erfolgt die Ausführung zwar parallel auf den betroffenen Hosts, jedoch wird die Verarbeitung zwischen den Plays nicht parallelisiert. Im Gegensatz dazu erfolgt die Verarbeitung bei Puppet durch kontinuierlich aktive Agenten und bei NixOS durch den gleichzeitigen Rebuild auf mehreren Hosts. Die Tools profitieren somit stärker von paralleler Ausführung, was sich in der niedrigeren Gesamtdauer widerspiegelt.
 
 \section{Benutzerfreundlichkeit}
 
@@ -1120,13 +1120,12 @@ Bei NixOS zeigt sich zum Start des Build-Prozesses ein Anstieg der CPU-Last, der
 Die Messergebnisse bestätigen die subjektive Erwartung vor der Durchführung des Experiments: Ansible verbraucht am wenigsten Ressourcen, da es keine Agenten benötigt und nur bei Ausführung aktiv ist. Puppet verursacht durch seine Architektur mit dauerhaft laufenden Diensten auch im Leerlauf einen hohen Ressourcenbedarf. NixOS zeigt wie erwartet einen temporär erhöhten Ressourcenverbrauch während des System-Rebuilds, der jedoch nicht dauerhaft anhält.
 
 \chapter{Diskussion}
-\section{Interpretation der Ergebnisse}
-\section{Praxisrelevanz und Empfehlungen}
+
+Der Hauptbestandteil der Untersuchung war es, eine Implementierung bestehend aus drei Anwendungsfällen umzusetzen. Aus Sicherheitsgründen sollten Zugangsdaten nicht im Quellcode stehen. Bei der Implementierung hat sich gezeigt, dass alle drei Werkzeuge mit dieser Anforderung sehr gut umgehen konnten. Zugangsdaten ließen sich entweder extern halten oder verschlüsseln. Zur Beantwortung der Forschungsfrage wurden die 4 Kriterien Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch betrachtet. Bei der Zeiteffizienz wurde deutlich, dass sich mit jedem Anwendungsfall die Ausführungszeit verlängert hat. Ansible ist dabei mit einem Anstieg fast auf das doppelte der Zeit aufgefallen. Grund für diesen Unterschied ist die Architektur. Während Puppet und NixOS alle Konfigurationen parallel auf mehreren Systemen anwenden, arbeitet Ansible die Plays in der voreingestellten Reihenfolge nacheinander ab. Im Rahmen der Benutzerfreundlichkeit wurden die Anzahl des Codezeilen pro Anwendungsfall und Tool erfasst. Mit jedem Anwendungsfall stieg auch die Anzahl der geschrieben Zeilen an Code. Während sich Puppet und Ansible hier ähnlich verhalten haben, ist NixOS durch einen stärkeren Anstieg aufgefallen. Begründen lässt sich dieser Anstieg dadurch, dass bei NixOS die gesamte Systemkonfiguration mit allen Einzelheiten für jede Node beschrieben werden muss. Es ist wichtig anzumerken, dass es in der Hand des Administrators liegt, wie viel Code in einer Zeile untergebracht wird. In dieser Arbeit wurde versucht, die ideale Balance zwischen Lesbarkeit und kompakter Form zu finden. Für die Wartbarkeit der drei Tools wurde kein passendes Maß gefunden. Ab dem zweiten Anwendungsfall sind bei Ansible und Puppet besondere Funktionalitäten zur Wiederverwendbarkeit zum Einsatz gekommen. Ansible bietet dafür Rollen und Puppet Module. Während bei NixOS durch den funktionalen Ansatz Änderungen überhaupt nur durch Anpassung des Codes möglich sind, kann Puppet durch seine regelmäßigen Ausführungen die Konsistenz sicherstellen. Bei Ansible ist dies nicht automatisch gegeben. Das letzte Kriterium war der Ressourcenverbrauch. Hier zeigte sich, dass Ansible am wenigsten Ressourcen verbrauchte und Puppet am meisten. Da bei Puppet der Master dauerhaft läuft, werden entsprechend auch dauerhaft Ressourcen verbraucht. Es ist wichtig festzuhalten, dass bei den Ergebnissen zur Ausführungszeit und zum Ressourcenverbrauch keine Reproduzierbarkeit gegeben ist.
 
 \chapter{Fazit}
-\section{Zusammenfassung}
-\section{Ausblick}
 
+Welches Tool sich am besten eignet, lässt sich nicht pauschal beantworten. Es kommt auf den Anwendungsfall an. Bei großen Mengen von Servern, die verwaltet werden müssen, ist parallele Verarbeitung von Vorteil. Da Ansible standardmäßig mehrere Hosts innerhalb eines Plays parallel verarbeitet, jedoch mehrere Plays nacheinander ausführt, kann dies zu längeren Ausführungszeiten führen. In diesem Fall sollten Puppet oder NixOS bevorzugt verwendet werden. Andersherum liegt Ansible in Fällen, wo die Reihenfolge der Ausführung von Aufgaben wichtig ist, im Vorteil. Falls es gewünscht ist, dass die gesamte Konfiguration eines Systems lückenlos am Code ersichtlich wird, dann ist NixOS zu empfehlen. Soll nur einmalig ohne langfristige Sicherstellung der Konsistenz eine Installation erfolgen, dann eignet sich Ansible. Soll jedoch langfristig die Konsistenz sichergestellt sein ist Puppet besser, da die Agents regelmäßig den Zustand prüfen. Das hat dann wiederum den Nachteil, dass dauerhaft Ressourcen für die Konfiguration und den betrieb das Masters verbraucht werden. Insgesamt hat sich im Rahmen der Arbeit gezeigt, dass Erkenntnisse zumeist auf die Architektur zurückzuführen sind. Bei der Auswahl eines \gls{iac}-Tools wird deshalb empfohlen, eine Entscheidung anhand der Architektur individuell passend zum Anwendungsfall zu treffen.
 
 
 % Glossar
@@ -1138,11 +1137,6 @@ Die Messergebnisse bestätigen die subjektive Erwartung vor der Durchführung de
 \newpage
 \addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
 \listoffigures
-
-% Tabellenverzeichnis
-\newpage
-\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
-\listoftables
 
 % Source Code
 \newpage
@@ -1159,15 +1153,39 @@ Die Messergebnisse bestätigen die subjektive Erwartung vor der Durchführung de
     \textbf{KI-Tool} & \textbf{Teil der Arbeit (Seite)} & \textbf{Verwendungszweck} \\
     \hline
     DeepL & Abstract & Übersetzen des deutschen Abstracts auf Englisch \\
-    ChatGPT & Einleitung (S.1) & Hilfe bei Formulierung \\
-    ChatGPT & Fachliche Grundlagen & Zusammenfassung von Quellen \\
-    Lorem & Ipsum & dolor \\
+    ChatGPT & Einleitung (S.1 ff.) & Hilfe bei Formulierung \\
+    ChatGPT & Fachliche Grundlagen (S.3 ff.) & Zusammenfassung von Quellen \\
+    ChatGPT & Implementierung (S.16 ff.) & Unterstützung bei der Generierung von IaC-Code und Debugging \\
+    ChatGPT & Evaluation von Automatisierungstools (S.37 ff.) & Hilfe bei Erstellung von Diagrammen aus Daten in Python \\
 \end{tabularx}
 
 % Literaturverzeichnis
 \newpage
 \bibliography{bibfile}
 
+% Eigenständigkeitserklärung
+\newpage
+\chapter*{Eigenständigkeitserklärung}
+\addcontentsline{toc}{chapter}{Eigenständigkeitserklärung}
+
+Ich versichere hiermit, dass ich die vorliegende Bachelorthesis selbstständig und ohne fremde Hilfe angefertigt und keine andere als die angegebene Literatur benutzt habe. Alle von anderen Autoren wörtlich übernommenen Stellen wie auch die sich an die Gedankengänge anderer Autoren eng anlehnenden Ausführungen meiner Arbeit sind besonders gekennzeichnet. Diese Arbeit wurde bisher in gleicher oder ähnlicher Form keiner anderen Prüfungsbehörde vorgelegt und auch nicht veröffentlicht.
+
+\vspace{1\baselineskip}
+
+Berlin, den 08.08.2025
+
+\vspace{1\baselineskip}
+
+Erik Küchler
 
 \end{document}
+
+
+
+
+
+
+
+
+
 
