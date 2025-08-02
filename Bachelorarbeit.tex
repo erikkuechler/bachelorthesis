@@ -150,12 +150,12 @@
 \chapter*{Abstract}
 
 \textbf{Deutsch} \\
-Während Ansible und Puppet zu etablierten Werkzeugen in der Automatisierung von Infrastruktur zählen, handelt es sich bei NixOS um eine Linux-Distribution, deren Konfiguration vollständig deklarativ erfolgt. Trotz ihrer unterschiedlichen Ansätze können alle drei Werkzeuge in der Praxis zur automatisierten Verwaltung von Systemen genutzt werden. Diese Arbeit stellt alle drei Werkzeuge gegenüber. Zur Evaluation wurden drei aufeinander aufbauende Anwendungsfälle implementiert, die von der Erstinstallation eines Webservers bis hin zu einem vollständigen Setup mit Datenbank und Load Balancer reichen. In Bezug auf die Zeiteffizienz zeigte Ansible die längste Ausführungszeit, da mehrere Plays standardmäßig nacheinander abgearbeitet werden. Im Kriterium der Benutzerfreundlichkeit erforderte NixOS den größten Codeumfang, da dort jedes System vollständig beschrieben werden musste. Bei der Wartbarkeit ermöglichten Puppet und Ansible Wiederverwendung über Module bzw. Rollen, während NixOS mit Rollbacks die Rückkehr zu vorherigen Zuständen erlaubt. Im Hinblick auf den Ressourcenverbrauch verursachte Puppet die größte dauerhafte Last, bedingt durch seine Master-Agent-Architektur. Die Ergebnisse zeigen, dass die Eignung eines Tools stark vom konkreten Anwendungsszenario abhängt.
+Während Ansible und Puppet zu etablierten Werkzeugen in der Automatisierung von Infrastruktur zählen, handelt es sich bei NixOS um eine Linux-Distribution, deren Konfiguration vollständig deklarativ erfolgt. Trotz ihrer unterschiedlichen Ansätze können alle drei Werkzeuge in der Praxis zur automatisierten Verwaltung von Systemen genutzt werden. Diese Arbeit stellt die genannten Werkzeuge gegenüber. Zur Evaluation wurden drei aufeinander aufbauende Anwendungsfälle implementiert, die von der Erstinstallation eines Webservers bis hin zu einem vollständigen Setup mit Datenbank und Load Balancer reichen. In Bezug auf die Zeiteffizienz zeigte Ansible die längste Ausführungszeit, da mehrere Plays standardmäßig nacheinander abgearbeitet werden. Im Kriterium der Benutzerfreundlichkeit erforderte NixOS den größten Codeumfang, da dort jedes System vollständig beschrieben werden musste. Bei der Wartbarkeit ermöglichten Puppet und Ansible die Wiederverwendung von Konfigurationen über Module bzw. Rollen, während NixOS durch Rollbacks die Rückkehr zu früheren Systemzuständen erleichterte. Im Hinblick auf den Ressourcenverbrauch verursachte Puppet die größte dauerhafte Last, bedingt durch seine Master-Agent-Architektur. Die Ergebnisse zeigen, dass die Eignung eines Tools zur Automatisierung von Infrastruktur stark vom konkreten Anwendungsszenario abhängt.
 
 \vspace{1em}
 
 \textbf{English} \\
-While Ansible and Puppet are established tools for infrastructure automation, NixOS is a Linux distribution with a fully declarative configuration model. Despite their different approaches, all three tools can be used in practice for the automated administration of systems. This paper compares all three tools. Three incremental use cases were implemented for evaluation, ranging from the initial installation of a web server to a complete setup with database and load balancer. In terms of time efficiency, Ansible showed the longest execution time, as several plays are processed one after the other by default. In terms of user-friendliness, NixOS required the largest amount of code, as each system had to be fully described. In terms of maintainability, Puppet and Ansible enabled reuse via modules or roles, while NixOS allows a return to previous states with rollbacks. In terms of resource consumption, Puppet caused the greatest permanent load due to its master agent architecture. The results indicate that the suitability of each tool strongly depends on the specific use case.
+While Ansible and Puppet are established tools for infrastructure automation, NixOS is a Linux distribution with a fully declarative configuration model. Despite their different approaches, all three tools can be used in practice for the automated administration of systems. This paper compares these tools. Three incremental use cases were implemented for evaluation, ranging from the initial installation of a web server to a complete setup with database and load balancer. In terms of time efficiency, Ansible showed the longest execution time, as several plays are processed one after the other by default. In terms of user-friendliness, NixOS required the largest amount of code, as each system had to be fully described. In terms of maintainability, Puppet and Ansible enabled the reuse of configurations via modules or roles, while NixOS facilitated the return to previous system states through rollbacks. In terms of resource consumption, Puppet caused the greatest permanent load due to its master agent architecture. The results indicate that the suitability of a tool for infrastructure automation depends heavily on the specific use case.
 
 \newpage
 
@@ -179,7 +179,11 @@ Zahlreiche Werkzeuge mit teils erheblich unterschiedlichen Ansätzen, Paradigmen
 
 Diese Arbeit richtet sich vor allem an Unternehmen, die große Mengen an Servern verwalten, wie beispielsweise Hosting-Anbieter und Cloud-Service-Provider. Durch ein besseres Verständnis der verfügbaren Automatisierungstools können sie fundierte Entscheidungen treffen, welche Technologie am besten geeignet ist, um ihre Infrastruktur effizient und skalierbar zu verwalten. 
 
-Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible ist mit über 65.000 GitHub-Stars (Stand: Mai 2025)\footnote{\url{https://github.com/ansible/ansible}} das populärste der drei Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert. Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz. Beispiele sind Walmart, Salesforce und die U.S. government agency.\footnote{\url{https://www.puppet.com/customers}} Nix ist eine neuartige Alternative. Dieser Innovationscharakter eröffnet die Möglichkeit, im Rahmen dieser Arbeit eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
+Die Auswahl der drei Tools Ansible, Puppet und Nix erfolgte bewusst. Ansible ist mit über 65.000 GitHub-Stars (Stand: Mai 2025)\footnote{\url{https://github.com/ansible/ansible}} das populärste der drei Werkzeuge. Durch seinen agentenlosen Ansatz hat es sich besonders etabliert. 
+
+Puppet hingegen zählt zu den ältesten und etabliertesten IaC-Werkzeugen. Es wurde bereits 2005 veröffentlicht und ist aufgrund seines deklarativen Modells und seiner Skalierbarkeit in zahlreichen Unternehmensumgebungen im Einsatz. Beispiele sind Walmart, Salesforce und die U.S. government agency.\footnote{\url{https://www.puppet.com/customers}} 
+
+Da der Ansatz von Nix in keiner der in Kapitel~\ref{sec:verwandte_arbeiten} gefundenen verwandten Arbeiten berücksichtigt wurde, ergibt sich im Rahmen dieser Arbeit die Möglichkeit, eine bislang kaum betrachtete Perspektive in die Evaluation einzubringen.
 
 \section{Zielsetzung}
 Das Ziel der Arbeit ist es, die drei ausgewählten Automatisierungstools anhand definierter Kriterien zu untersuchen und zu vergleichen. 
@@ -206,12 +210,11 @@ In diesem Kapitel werden die Grundlagen erklärt, die für das weitere Verständ
 	\item \textbf{Infrastructure as a Service (\gls{iaas}):} Die IT-Infrastruktur selbst, beispielsweise virtuelle Server, Speicherplatz oder Netzwerke, wird direkt als Dienst an Nutzer bereitgestellt.
 \end{itemize}
 
-Es wird deutlich, dass die direkte Verwaltung von Infrastruktur, die den Schwerpunkt dieser Arbeit bildet, nicht ausschließlich den Anbietern obliegt. Auch Nutzer übernehmen diese Aufgabe, insbesondere im Rahmen des \gls{iaas}-Modells.
+Daraus lässt sich ableiten, dass die direkte Verwaltung von Infrastruktur, die den Schwerpunkt dieser Arbeit bildet, nicht ausschließlich den Anbietern obliegt. Auch Nutzer übernehmen diese Aufgabe, insbesondere im Rahmen des \gls{iaas}-Modells.
 
 Moderne Anwendungen in der Cloud folgen zunehmend dem \textit{Cloud-Native}-Paradigma. Anwendungen werden dabei oft so gestaltet, dass sie Best Practices wie Containerisierung folgen und im globalen Maßstab flexibel mit tausenden gleichzeitigen Nutzern skalierbar sind \cite[S.~17-19]{gannon_cloudnative_2017}.
 
-Ein Großteil von Cloud-Infrastrukturen wird über das Secure Shell (\gls{ssh})-Protokoll verwaltet, welches sich als Standard für den Zugriff auf Unix-/Linux-Server etabliert hat. Dabei kommt insbesondere die Public-Key-Authentifizierung zum Einsatz, bei der kryptografische Schlüssel verwendet werden. Dabei wird auf den Zielsystemen ein öffentlicher Schlüssel hinterlegt, der mit einem privaten Schlüssel auf dem Verwaltungssystem korrespondiert. Diese Methode erlaubt nicht nur passwortlosen Zugriff, sondern ermöglicht auch automatisierte Verbindungen zwischen Systemen, etwa für Konfigurationsmanagement, Backup-Prozesse oder Softwareverteilung \cite[S.~1-4]{ylonen_ssh_2019}. 
-
+Ein Großteil von Cloud-Infrastrukturen wird über das Secure Shell (\gls{ssh})-Protokoll verwaltet, welches sich als Standard für den Zugriff auf Unix-/Linux-Server etabliert hat. Dabei kommt insbesondere die Public-Key-Authentifizierung zum Einsatz, bei der kryptografische Schlüssel verwendet werden. Es wird auf den Zielsystemen ein öffentlicher Schlüssel hinterlegt, der mit einem privaten Schlüssel auf dem Verwaltungssystem korrespondiert. Diese Methode erlaubt nicht nur passwortlosen Zugriff, sondern ermöglicht auch automatisierte Verbindungen zwischen Systemen, etwa für Konfigurationsmanagement, Backup-Prozesse oder Softwareverteilung \cite[S.~1-4]{ylonen_ssh_2019}. 
 
 \section{Virtualisierung}
 
@@ -221,7 +224,7 @@ Unterschieden wird unter anderem zwischen virtuellen Maschinen (\gls{vm}) und Co
 
 \textbf{Virtuelle Maschinen:} Virtuelle Maschinen virtualisieren Hardware. Sie bilden komplette Computersysteme mit eigenem Kernel und Betriebssystem nach. \gls{vm}s basieren auf einem Hypervisor, der mehrere virtuelle Instanzen verwaltet und voneinander abschottet. Jede \gls{vm} benötigt ein vollständiges Gastbetriebssystem sowie die dazugehörigen Bibliotheken und Anwendungsdateien, was zu einem hohen Ressourcenverbrauch führt.
 
-\textbf{Container:} Container teilen sich den Kernel des Hosts. Technisch funktionieren das so, dass \textit{Namespaces} Gruppen von Prozessen voneinander isolieren und \textit{Control Groups} den Zugriff auf die Ressourcen limitieren. Dadurch sind sie leichtgewichtiger und verbrauchen weniger Ressourcen. Sie sind auch aus diesem Grund besonders für die Bereitstellung von Software geeignet. Technologien wie Docker oder Linux Container (\gls{lxc}) basieren auf diesen Prinzipien und erlauben es, Anwendungen samt ihrer Abhängigkeiten in standardisierten Images zu verpacken.
+\textbf{Container:} Container teilen sich den Kernel des Hosts. Hierzu isolieren \textit{Namespaces} Gruppen von Prozessen voneinander und \textit{Control Groups} limitieren den Zugriff auf die Ressourcen. Dadurch sind Container leichtgewichtiger und verbrauchen weniger Ressourcen. Sie sind auch aus diesem Grund besonders für die Bereitstellung von Software geeignet. Technologien wie Docker oder Linux Container (\gls{lxc}) basieren auf diesen Prinzipien und erlauben es, Anwendungen samt ihrer Abhängigkeiten in standardisierten Images zu verpacken.
 
 \section{Grundlagen der Infrastruktur-Automatisierung}
 
@@ -238,19 +241,19 @@ Dadurch ergeben sich viele Vorteile. Die Definitionen von Infrastruktur lassen s
 
 Im Folgenden werden nach \citeA[S.~39-52]{brikman_terraform_2019} verschiedne Ansätze dargestellt:
 
-\textbf{Konfigurationsmanagement vs. Provisionierung:} Es handelt sich um zwei verschiedene Phasen des Deployments, für die ein Tool spezifisch entwickelt worden sein kann. Provisionierung beschreibt die Erstellung eines neuen Systems. Erst danach kann die Konfiguration vorgenommen werden.
+\textbf{Konfigurationsmanagement vs. Provisionierung:} Es handelt sich um zwei verschiedene Phasen der Bereitstellung, für die ein Tool spezifisch entwickelt worden sein kann. Provisionierung beschreibt die Erstellung eines neuen Systems. Erst danach kann die Konfiguration vorgenommen werden.
 
 \textbf{Mutable vs. Immutable:} Beim Mutable-Paradigma führen Updates zu einer einzigartigen Historie von Änderungen. Geringfügige Unterschiede werden so zugelassen. Immutable bedeutet, dass Infrastruktur nicht verändert, sondern bei jeder Änderung vollständig neu aufgebaut wird.
 
 \textbf{Prozedural vs. Deklarativ:} Bei dem prozeduralen Stil wird schrittweise beschrieben, wie ein gewünschter Endzustand zu erreichen ist. Im Gegensatz dazu beschreibt der deklarative Stil den angestrebten Endzustand und der Weg dorthin wird vom Tool selbst bestimmt.
 
-\textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. Eine masterlose Architektur hingegen braucht das alles nicht.
+\textbf{Master vs. Masterlos:} Ein Master Server speichert zentral Zustände und verteilt Updates entweder nach dem Push-Prinzip an alle Nodes, oder es wird nach dem Pull-Prinzip gearbeitet und die Nodes laden regelmäßig Updates vom Master. In einer masterlosen Architektur entfällt diese zentrale Steuerung.
 
 \textbf{Agent vs. Agentlos:} Auf jedem Server kann ein Agent installiert werden, der im Hintergrund den Zustand überwacht und Änderungen umsetzt. Im Gegensatz dazu funktioniert ein agentloses System zentralisiert. Eine Management-Node steuert die Konfiguration der Zielsysteme direkt, meist über Protokolle wie \gls{ssh}, ohne zusätzliche Software auf den Zielsystemen.
 
 \textbf{Große Community vs. kleine Community:} Eine große Entwicklergemeinschaft bedeutet in der Regel bessere Dokumentation und damit schnellere Lösung von Problemen. Auch bereits fertige Module und Erweiterungen können die Arbeit erleichtern. Eine kleine Community hingegen bedeutet meist geringere Verbreitung, eingeschränkte Unterstützung und weniger wiederverwendbare Lösungen.
 
-\textbf{Ausgereift vs. Neuartig:} Ausgereifte Tools zeichnen sich durch langjährige Weiterentwicklung und Stabilität aus. Neuartige Tools bieten bieten zwar oft innovative Ansätze, sind aber nicht so erprobt.
+\textbf{Ausgereift vs. Neuartig:} Ausgereifte Tools zeichnen sich durch langjährige Weiterentwicklung und Stabilität aus. Neuartige Tools bieten zwar oft innovative Ansätze, sind aber deutlich weniger erprobt.
 
 \section{Einführung in die Automatisierungstools}
 
@@ -263,12 +266,12 @@ Es lassen sich generell nach \citeA[S.~24-35]{brikman_terraform_2019} die folgen
 	
 	\item \textbf{Server-Templating-Tools:} Mit Tools wie Docker lassen sich vollständige Abbilder von Servern erstellen. Diese Images enthalten Betriebssystem, Software und Konfiguration und können auf beliebig vielen Systemen ausgerollt werden.
 	
-	\item \textbf{Orchestrierungstools:} Werkzeuge wie Kubernetes sind für die Verwaltung laufender Systeme zuständig. Sie ermöglichen automatische Skalierung, Lastverteilung, Service Discovery und Selbstheilung.
+	\item \textbf{Orchestrierungstools:} Werkzeuge wie Kubernetes sind für die Verwaltung laufender Systeme zuständig. Sie ermöglichen automatische Skalierung, automatisches Auffinden und Verbinden von Diensten im Netzwerk, Lastverteilung sowie Selbstheilung durch den Ersatz fehlerhafter Instanzen.
 	
 	\item \textbf{Provisioning-Tools:} Tools wie Terraform oder CloudFormation werden zur Erstellung und Verwaltung der Infrastruktur selbst verwendet. Dazu zählen virtuelle Server, Netzwerke, Datenbanken und weitere Infrastrukturkomponenten.
 \end{itemize}
 
-Bei Ansible und Puppet handelt es sich um Tools zum Konfigurationsmanagement. Nix lässt sich hier in keiner Kategorien einordnen, da es sich wie in Kapitel \ref{sec:nix} ersichtlich um ein gänzlich anderes Konzept handelt.
+Bei Ansible und Puppet handelt es sich um Tools zum Konfigurationsmanagement. Nix lässt sich hier in keiner Kategorien einordnen, da es sich wie in Kapitel \ref{sec:nix} erläutert, um ein gänzlich anderes Konzept handelt.
 
 \newpage
 \subsection{Ansible}
@@ -282,10 +285,9 @@ Ansible\footnote{\url{https://www.ansible.com/}} ist ein Open-Source Tool zur Au
   \label{fig:ansible-architektur}
 \end{figure}
 
-Der Name stammt ursprünglich aus der Science-Fiction-Literatur. Ansible bezeichnet darin ein fiktives Kommunikationsgerät, welches Informationen schneller übertragen kann als mit Lichtgeschwindigkeit. Die eigentliche Idee stammt aus dem Roman Rocannon's World von Ursula K. Le Guin und wurde von weiteren Autoren wie Orson Scott Card im Roman Ender’s Game übernommen. Hier wurde Ansible allerdings genutzt, um Raumschiffe gleichzeitig über große Entfernungen zu steuern. Eine ideale Vorlage für Michael DeHaan, um das Konzept auf die Steuerung von großen Mengen von Servern auszuweiten \cite[S.~2]{hochstein_ansible_2017}.
+Der Name Ansible stammt ursprünglich aus der Science-Fiction-Literatur. Er bezeichnet darin ein fiktives Kommunikationsgerät, welches Informationen schneller übertragen kann als mit Lichtgeschwindigkeit. Die eigentliche Idee stammt aus dem Roman Rocannon's World von Ursula K. Le Guin und wurde von weiteren Autoren wie Orson Scott Card im Roman Ender’s Game übernommen. Hier wurde Ansible allerdings genutzt, um Raumschiffe gleichzeitig über große Entfernungen zu steuern. Eine ideale Vorlage für Michael DeHaan, um das Konzept auf die Steuerung von großen Mengen von Servern auszuweiten \cite[S.~2]{hochstein_ansible_2017}.
 
 Die Einrichtung von Ansible erfordert nur wenige Schritte. Eine Installation ist ausschließlich auf dem System notwendig, von dem aus die Infrastruktur verwaltet werden soll. In Abbildung~\ref{fig:ansible-architektur} wird das System als \textit{Ansible Management Node} dargestellt. Die Architektur lässt sich demzufolge als Agentlos einordnen. Für den Betrieb ist zu beachten, dass eine funktionierende Python-Umgebung installiert sein muss. Die Bedienung erfolgt nach der Installation über die Kommandozeile \cite[S.~1-2]{hall_ansible_2015}.
-
 
 \subsubsection*{Inventory}
 
@@ -332,7 +334,7 @@ Ein zentrales Element jedes Moduls ist die Datei \texttt{init.pp}, in der die Ha
 
 \subsubsection*{Environments}
 
-Puppet unterstützt sogenannte Environments, mit denen sich unterschiedliche Kataloge für verschiedene Systemgruppen bereitstellen lassen. Dies ist besonders in größeren Projekten hilfreich, etwa um Änderungen zunächst in einer Testumgebung zu prüfen. Die Standardumgebung production wird automatisch bei der Installation angelegt. Weitere Environments können manuell angelegt werden, indem entsprechende Verzeichnisse für Manifests, Module und Hiera-Daten erstellt werden \cite[S.~125–126]{rhett_learning_2016}.
+Puppet unterstützt sogenannte Environments, mit denen sich unterschiedliche Kataloge für verschiedene Systemgruppen bereitstellen lassen. Dies ist besonders in größeren Projekten hilfreich, etwa um Änderungen zunächst in einer Testumgebung zu prüfen. Die Standardumgebung \texttt{production} wird automatisch bei der Installation angelegt. Weitere Environments können manuell angelegt werden, indem entsprechende Verzeichnisse für Manifests, Module und Hiera-Daten erstellt werden \cite[S.~125–126]{rhett_learning_2016}.
 
 \subsubsection*{Hieradata}
 
@@ -358,20 +360,21 @@ NixOS ist eine auf dem Nix Paketmanager basierende Linux-Distribution, die ein v
 
 \newpage
 \section{Verwandte Arbeiten}
+\label{sec:verwandte_arbeiten}
 
 Evaluationen von Tools zur Automatisierung von Infrastruktur wurden bereits aus unterschiedlichen Blickwinkeln durchgeführt.
 
-\citeA{wagbrant_automated_2022} untersuchten Ansible, Puppet und SaltStack hinsichtlich ihrer Eignung für die automatisierte Konfiguration von Netzwerkgeräten. Dazu führten sie Messungen der Konfigurationszeit und der während der Konfiguration gesendeten Bytes durch. Ihre Ergebnisse zeigten, dass SaltStack bei der Konfigurationszeit aufgrund von Proxy-Agents bei paralleler Konfiguration die beste Leistung liefert. Proxy Agents empfangen Befehle vom Master und leiten sie per SSH an Geräte ohne eigene Agentensoftware weiter. Insgesamt sei jedoch Ansible am besten geeignet für den Einsatz in der Netzwerkautomatisierung, da dieses Tool über eine umfangreiche Auswahl an vorgefertigten Modulen für eine Vielzahl von Netzwerkgeräten verfügt. Dieses breite Modulangebot ist ein Indikator für eine aktive und große Entwicklergemeinschaft. Eine ausgeprägte Community erleichtert zudem die Fehlerbehebung, da häufig Lösungen für potenzielle Probleme bereits dokumentiert oder diskutiert worden sind.
+\citeA{wagbrant_automated_2022} untersuchten Ansible, Puppet und SaltStack hinsichtlich ihrer Eignung für die automatisierte Konfiguration von Netzwerkgeräten. Dazu führten sie Messungen der Konfigurationszeit und der Anzahl der während der Konfiguration gesendeten Bytes durch. Ihre Ergebnisse zeigten, dass SaltStack bei der Konfigurationszeit aufgrund von Proxy-Agents bei paralleler Konfiguration die beste Leistung liefert. Proxy Agents empfangen Befehle vom Master und leiten sie per \gls{ssh} an Geräte ohne eigene Agentensoftware weiter. Insgesamt sei jedoch Ansible am besten geeignet für den Einsatz in der Netzwerkautomatisierung, da dieses Tool über eine umfangreiche Auswahl an vorgefertigten Modulen für eine Vielzahl von Netzwerkgeräten verfügt. Dieses breite Modulangebot ist ein Indikator für eine aktive und große Entwicklergemeinschaft. Eine ausgeprägte Community erleichtert zudem die Fehlerbehebung, da häufig Lösungen für potenzielle Probleme bereits dokumentiert oder diskutiert worden sind.
 
 \citeA{mensah_evaluation_2025} evaluierte mit einem Fokus auf Konzepte und Paradigmen Terraform, Pulumi, Ansible, SaltStack, Chef und Puppet. Die Arbeit kommt zum Ergebnis, dass die Auswahl von einer Vielzahl von Faktoren abhängt. Besonders betont wird die Relevanz grundlegender Paradigmen für die Infrastrukturverwaltung. Die gewählte Topologie beeinflusst Installationsaufwand, Sicherheitsmechanismen und Skalierbarkeit. Die Konfigurationssprache deutet auf die Zielgruppe hin. Der imperative und deklarative Ansatz wirkt sich auf Lesbarkeit und Kontrolle aus. Veränderliche oder unveränderliche Infrastruktur bestimmt die Art der Infrastrukturpflege und auch die Community spielt laut der Evaluation eine wichtige Rolle.
 
-Auch \citeA{ozel_infrastructure_2020} präsentieren in ihrer Arbeit eine Entscheidungshilfe zur Auswahl eines passenden Tools. Dazu wurden 6 Monate lang in einem multinationalen Versicherungsunternehmen Beobachtungen dokumentiert sowie Interviews durchgeführt. Als Ergebnis der Analyse wurden acht Kriterien herausgearbeitet, darunter etwa die Unterscheidung zwischen Konfigurationsmanagement und Orchestrierung, wandelbarer und unwandelbarer Infrastruktur, deklarativer und prozeduraler Sprache, sowie agentenbasierte vs. agentenlose und Master- vs. masterlose Architekturen. Ergänzt wird die Analyse durch Aspekte wie Cloud-Nativität, Open-Source-Status und die Größe der Community. Diese Kriterien sollen bei der Entscheidung helfen. Zudem wird betont, dass weitere Forschung auf diesem Gebiet wünschenswert ist.
+Auch \citeA{ozel_infrastructure_2020} präsentieren in ihrer Arbeit eine Entscheidungshilfe zur Auswahl eines passenden Tools. Dazu wurden 6 Monate lang in einem multinationalen Versicherungsunternehmen Beobachtungen dokumentiert sowie Interviews durchgeführt. Als Ergebnis der Analyse wurden acht Kriterien herausgearbeitet, darunter etwa die Unterscheidung zwischen Konfigurationsmanagement und Orchestrierung, wandelbarer und unwandelbarer Infrastruktur, deklarativer und prozeduraler Sprache, sowie agentenbasierte vs. agentenlose und Master- vs. masterlose Architekturen. Ergänzt wird die Analyse durch Aspekte wie Cloud-Nativität, Open-Source-Status und die Größe der Community. Diese Kriterien sollen bei der Auswahl eines Tools helfen. Zudem wird betont, dass weitere Forschung auf diesem Gebiet wünschenswert ist.
 
-Im Unterschied zu den genannten Arbeiten basiert diese Arbeit auf konkreten Anwendungsfällen, die vollständig mit Code umgesetzt werden. So entsteht eine praxisnahe Gegenüberstellung der Werkzeuge. Zudem wurde bislang keine Arbeit gefunden, die NixOS in eine vergleichende Betrachtung einbezieht.
+Im Unterschied zu den genannten Arbeiten basiert die hier vorliegende Arbeit auf konkreten Anwendungsfällen, die vollständig mit Code umgesetzt werden. So entsteht eine praxisnahe Gegenüberstellung der Werkzeuge. Zudem wurde bislang keine Arbeit gefunden, die NixOS in eine vergleichende Betrachtung einbezieht.
 
 \chapter{Methoden}
 
-Dieses Kapitel beschreibt die methodische Vorgehensweise der Arbeit. Ziel ist es, eine vergleichbare und nachvollziehbare Grundlage für die Evaluation der drei ausgewählten Automatisierungstools Ansible, Puppet und Nix zu schaffen. Dazu werden konkrete Anwendungsfälle (Use Cases) definiert, die exemplarisch typische Aufgaben im Infrastrukturmanagement abbilden. Anschließend wird die Messmethodik vorgestellt, mit der die Bewertung der Tools entlang der Kriterien Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch erfolgt.
+Dieses Kapitel beschreibt die methodische Vorgehensweise der Arbeit. Ziel ist es, eine vergleichbare und nachvollziehbare Grundlage für die Evaluation der drei ausgewählten Automatisierungstools Ansible, Puppet und NixOS zu schaffen. Dazu werden konkrete Anwendungsfälle (Use Cases) definiert, die exemplarisch typische Aufgaben im Infrastrukturmanagement abbilden. Anschließend wird die Messmethodik vorgestellt, mit der die Bewertung der Tools entlang der Kriterien Zeiteffizienz, Benutzerfreundlichkeit, Wartbarkeit und Ressourcenverbrauch erfolgt.
 
 \section{Auswahl und Beschreibung der Use Cases}
 
@@ -414,11 +417,11 @@ Die Wartbarkeit bezieht sich auf die Fähigkeit, bestehende Konfigurationen effi
 
 \subsubsection*{Ressourcenverbrauch}
 
-Der Ressourcenverbrauch beschreibt die Anforderungen an CPU und Arbeitsspeicher bei der Ausführung. Die Auslastung der relevanten Systeme wird vergleichen und ausgewertet.
+Der Ressourcenverbrauch beschreibt die Anforderungen an CPU und Arbeitsspeicher bei der Ausführung. Die Auslastung der relevanten Systeme wird verglichen und ausgewertet.
 
 \chapter{Implementierung}
 
-Dieses Kapitel beschreibt die praktische Umsetzung der zuvor definierten Use Cases mit den drei ausgewählten Automatisierungstools Ansible, Puppet und Nix. Ziel ist es, anhand konkreter Konfigurationen und Systemeinstellungen die Stärken und Schwächen der Tools im praktischen Einsatz zu ermitteln. Dabei werden die Schritte von der initialen Einrichtung bis hin zur Umsetzung der jeweiligen Anwendungsfälle systematisch dokumentiert.
+Dieses Kapitel beschreibt die praktische Umsetzung der zuvor definierten Use Cases mit den drei ausgewählten Automatisierungstools Ansible, Puppet und NixOS. Ziel ist es, anhand konkreter Konfigurationen und Systemeinstellungen die Stärken und Schwächen der Tools im praktischen Einsatz zu ermitteln. Dabei werden die Schritte von der initialen Einrichtung bis hin zur Umsetzung der jeweiligen Anwendungsfälle systematisch dokumentiert.
 
 \section{Einrichtung der Testumgebungen}
 
@@ -426,13 +429,13 @@ Als Grundlage für alle weiteren Schritte wird eine Virtualisierungsplattform ei
 
 \subsection{Installation der Virtualisierungsplattform}
 
-Für die Umsetzung der Testszenarien kommt die Virtualisierungsplattform Proxmox\footnote{\url{https://www.proxmox.com/}} zum Einsatz. Nach \citeA[S.~7]{goldman_learning_2016} handelt es sich dabei um eine quelloffene, auf Debian basierende Serverlösung, die sowohl Container als auch virtuelle Maschinen verwalten kann. Sie bietet Funktionen zur Speicher- und Netzwerkvirtualisierung, Hochverfügbarkeit und Clusterbildung und lässt sich über eine Weboberfläche oder per Kommandozeile bedienen.
+Für die Umsetzung der Testszenarien kommt die Virtualisierungsplattform Proxmox\footnote{\url{https://www.proxmox.com/}} zum Einsatz. Nach \citeA[S.~7]{goldman_learning_2016} handelt es sich dabei um eine quelloffene, auf dem Betriebssystem Debian basierende Serverlösung, die sowohl Container als auch virtuelle Maschinen verwalten kann. Sie bietet Funktionen zur Speicher- und Netzwerkvirtualisierung, Hochverfügbarkeit und Clusterbildung und lässt sich über eine Weboberfläche oder per Kommandozeile bedienen.
 
 Die Installation erfolgt über ein bootfähiges Installationsmedium im \gls{iso}-Format. Dazu wird die aktuelle \gls{iso}-Datei von der offiziellen Webseite heruntergeladen und auf einem dedizierten Server gestartet. Der grafische Installer führt Schritt für Schritt durch den Einrichtungsprozess. Dabei werden zunächst die Ziel-Festplatte und die gewünschte Sprache ausgewählt, gefolgt von Zeitzone und Tastaturlayout. Im Anschluss daran wird ein Administrator-Account inklusive Passwort angelegt. Zudem wird ein sogenannter Fully Qualified Domain Name (\gls{fqdn}) festgelegt, unter dem das System später im Netzwerk erreichbar ist. Dann erfolgt die Konfiguration der Netzwerkeinstellungen, einschließlich IP-Adresse, Gateway und DNS-Server. Nach Abschluss der Installation wird ein Neustart durchgeführt. Der Zugriff auf die Weboberfläche erfolgt über Port 8006. Hier werden auch alle weiteren Einstellungen durchgeführt.
 
 Zunächst wird das unter dem Menüpunkt Repositories standardmäßig aktivierte Enterprise Repository deaktiviert und durch das sogenannte „No-Subscription“ Repository ersetzt, um auf die vollständigen Paketquellen zugreifen zu können. Nach der Umstellung werden alle Systempakete aktualisiert. Zum Zeitpunkt der Durchführung war Version 8.4.1 aktuell.
 
-Im nächsten Schritt wird Zwei-Faktor-Authentifizierung eingerichtet. Diese zusätzliche Einstellung ergänzt das Passwort um einen zusätzlichen zeitbasierten Code und erhöht damit die Sicherheit.
+Im nächsten Schritt wird eine Zwei-Faktor-Authentifizierung eingerichtet. Diese Einstellung ergänzt das Passwort um einen zusätzlichen zeitbasierten Code und erhöht damit die Sicherheit.
 
 Ebenso soll eine verschlüsselte Verbindung sichergestellt werden. Dazu wird in der Zertifikatsverwaltung ein Zertifikat über den Dienst Let’s Encrypt\footnote{\url{https://letsencrypt.org/}} beantragt. Der Validierungsprozess erfolgt automatisiert über das sogenannte Automatic Certificate Management Environment Protokoll (\gls{acme}). Durch eine Challenge werden die Rechte über die eingegebene Domain überprüft. Nach erfolgreicher Prüfung wird das Zertifikat installiert und aktiviert.
 
@@ -450,7 +453,7 @@ Die Regel wird direkt auf dem Proxmox-Host ausgeführt und stellt sicher, dass a
 \subsection{Ersteinrichtung von Ansible}
 \label{sec:setup-ansible}
 
-Für die Installation von Ansible wird in Proxmox zunächst ein neuer \gls{lxc}-Container auf Basis des Standard-Templates von Debian 12 angelegt. Als Netzwerkverbindung wird die zuvor konfigurierte virtuelle Bridge \texttt{vmbr1} ausgewählt. Dieser Container fungiert im weiteren Verlauf als Management Node. Die Installation von Ansible erfolgt über den offiziellen Debian-Paketmanager. In der ersten Zeile des folgenden Code snippets wird das Paket installiert, in der zweiten Zeile die erfolgreiche Installation überprüft. Zum Zeitpunkt der Durchführung wurde die Version \texttt{core 2.14.18} installiert. In Zeile drei wird anschließend ein \gls{ssh}-Schlüsselpaar erzeugt. Der öffentliche Schlüssel mit der Endung \texttt{.pub} kann zukünftig für die Authentifizierung auf Zielsystemen verwendet werden.
+Für die Installation von Ansible wird in Proxmox zunächst ein neuer \gls{lxc}-Container auf Basis des Standard-Templates von Debian 12 angelegt. Als Netzwerkverbindung wird die zuvor konfigurierte virtuelle Bridge \texttt{vmbr1} ausgewählt. Dieser Container fungiert im weiteren Verlauf als Management Node. Die Installation von Ansible erfolgt über den offiziellen Debian-Paketmanager. In der ersten Zeile des folgenden Code snippets wird das Paket installiert. In der zweiten Zeile wird die erfolgreiche Installation überprüft. Zum Zeitpunkt der Durchführung wurde die aktuellste Version \texttt{core 2.14.18} installiert. In Zeile drei wird anschließend ein \gls{ssh}-Schlüsselpaar erzeugt. Der öffentliche Schlüssel mit der Endung \texttt{.pub} kann zukünftig für die Authentifizierung auf Zielsystemen verwendet werden.
 
 \begin{lstlisting}[caption={Befehle zur Installation von Ansible}]
 apt install -y ansible
@@ -472,13 +475,13 @@ ansible all -i hosts -m ping
 }
 \end{lstlisting}
 
-Der Befehl in Zeile eins erstellt eine Inventory-Datei mit einer Hostgruppe namens \texttt{targets}, in der das Zielsystem aufgeführt ist. Der zweite Befehl verwendet das integrierte Modul \texttt{ping}, um die Erreichbarkeit des Zielsystems zu prüfen. Ein erfolgreicher Test liefert eine Rückmeldung in Form des Werts \texttt{pong}. Dies zeigt, dass Ansible korrekt eingerichtet wurde und über \gls{ssh} auf das Zielsystem zugreifen kann.
+Der Befehl in Zeile 1 erstellt eine Inventory-Datei mit einer Hostgruppe namens \texttt{targets}, in der das Zielsystem aufgeführt ist. Der zweite Befehl verwendet das integrierte Modul \texttt{ping}, um die Erreichbarkeit des Zielsystems zu prüfen. Ein erfolgreicher Test liefert eine Rückmeldung in Form des Werts \texttt{pong}. Dies zeigt, dass Ansible korrekt eingerichtet wurde und über \gls{ssh} auf das Zielsystem zugreifen kann.
 
 \newpage
 \subsection{Ersteinrichtung von Puppet}
 \label{sec:setup-puppet}
 
-In der Umgebung von Proxmox wird zunächst ein \gls{lxc}-Container mit Debian 12 erstellt, der als zentraler Puppetserver fungieren wird. Um den Puppetserver korrekt installieren zu können, wird zunächst das offizielle Repository von Puppet eingebunden. Dazu wird in Zeile 1 das passende Debian-Paket für \texttt{bookworm} über \texttt{wget} heruntergeladen. Debian 12 trägt den Codenamen \texttt{bookworm}, weshalb dieser Begriff speziell im Dateinamen vorkommt. Anschließend wird die Paketquelle in Zeile 2 installiert. In Zeile 3 erfolgt ein Aufruf von \texttt{apt update}, um die neuen Paketquellen zu laden und die Liste verfügbarer Pakete zu aktualisieren. In Zeile 4 wird das Paket \texttt{puppetserver} installiert, das alle notwendigen Komponenten für den Serverbetrieb enthält. Nach Abschluss der Installation lässt sich der erfolgreiche Verlauf durch die Ausgabe der Version (\texttt{7.17.3}) verifizieren. Die Namensauflösung wird über lokale Einträge in der Datei \texttt{/etc/hosts} geregelt. In größeren Setups wäre es sinnvoll, einen DNS-Server zu betreiben. Es werden in Zeile 6-7 der Puppetserver selbst unter dem Namen \texttt{puppet} und der erste Agent mit seiner IP-Adresse eigetragen. In Zeile 8 wird der Puppetserver schließlich gestartet.
+In der Umgebung von Proxmox wird zunächst ein \gls{lxc}-Container mit Debian 12 erstellt, der als zentraler Puppetserver fungieren wird. Um den Puppetserver korrekt installieren zu können, wird zunächst das offizielle Repository von Puppet eingebunden. Dazu wird in Zeile 1 das passende Debian-Paket für \texttt{bookworm} über \texttt{wget} heruntergeladen. Debian 12 trägt den Codenamen \texttt{bookworm}, weshalb dieser Begriff speziell im Dateinamen vorkommt. Anschließend wird die Paketquelle in Zeile 2 installiert. In Zeile 3 erfolgt ein Aufruf von \texttt{apt update}, um die neuen Paketquellen zu laden und die Liste verfügbarer Pakete zu aktualisieren. In Zeile 4 wird das Paket \texttt{puppetserver} installiert, das alle notwendigen Komponenten für den Serverbetrieb enthält. Nach Abschluss der Installation lässt sich der erfolgreiche Verlauf durch die Ausgabe der Version (\texttt{7.17.3}) verifizieren. Zur Vereinfachung wird die Namensauflösung über lokale Einträge in der Datei \texttt{/etc/hosts} geregelt. In größeren Setups würde üblicherweise ein DNS-Server eingesetzt werden. Es werden in Zeile 6-7 der Puppetserver selbst unter dem Namen \texttt{puppet} und der erste Agent mit seiner IP-Adresse eigetragen. In Zeile 8 wird der Puppetserver schließlich gestartet.
 
 \begin{lstlisting}[caption={Installation von Puppetserver}]
 wget https://apt.puppet.com/puppet-release-bookworm.deb
@@ -642,14 +645,13 @@ fileSystems."/var/www/html/index.html" = {
 };
 \end{lstlisting}
 
-In Zeile 1–4 wird der Webserver über die Option \texttt{services.httpd.enable} aktiviert. Zusätzlich wird mit dem Eintrag \texttt{virtualHosts."localhost"} ein virtueller Host konfiguriert. Dieser lauscht auf Anfragen an \texttt{localhost} und verwendet das Verzeichnis \texttt{/var/www/html}.
+In Zeile 1–4 wird der Webserver über die Option \texttt{services.httpd.enable} aktiviert. Zusätzlich wird mit dem Eintrag \texttt{virtualHosts."localhost"} ein virtueller Host konfiguriert. Dieser lauscht auf Anfragen von \texttt{localhost} und verwendet das Verzeichnis \texttt{/var/www/html}.
 
-Im Anschluss wird in Zeile 5 mit Hilfe der Option \texttt{environment} eine statische Datei erzeugt. Diese landet standardmäßig im Verzeichnis \texttt{etc}.
+Im Anschluss wird in Zeile 5 mit Hilfe der Option \texttt{environment} eine statische Datei erzeugt, die dann standardmäßig im Verzeichnis \texttt{etc} abgelegt wird.
 
 Da der Webserver seine Dateien im Verzeichnis \texttt{/var/www/html} erwartet, muss die erstellte Datei \texttt{index.html} an diesen Ort gelinkt werden. Dies geschieht in Zeile 6–9 mithilfe der Option \texttt{fileSystems}. Der Bind-Mount bewirkt, dass \texttt{/etc/index.html} systemweit zusätzlich unter \texttt{/var/www/html/index.html} sichtbar wird. Die Angabe \texttt{device} verweist hierbei auf die Quelldatei, während \texttt{options = ["bind"]} explizit den Mount-Typ festlegt.
 
 Die Konfiguration wird anschließend mit dem folgenden Befehl \texttt{nixos-rebuild switch} aktiviert.
-
 
 \section{Use Case 2: Integration von Datenbank}
 
@@ -839,7 +841,7 @@ class web {
 }
 \end{lstlisting}
 
-Die Webserver-Rolle installiert zunächst die benötigten Pakete über die Ressource package (Zeile 2-5). Die Angabe als Array ermöglicht eine gebündelte Installation von Apache2 sowie den nötigen \gls{php}-Komponenten zur Datenbankanbindung. Durch den Parameter \texttt{notify} (Zeile 4) wird sichergestellt, dass der Webserver automatisch neugestartet wird, falls eine Änderung an den Paketen vorgenommen wird. Im Anschluss wird mit der Ressource \texttt{file} (Zeile 6–17) die Anwendung unter \texttt{/var/www/html/index.php} abgelegt. Als Inhalt dient ein Template, welches durch den Aufruf \texttt{epp(...)} eingebunden wird. Die Funktion \texttt{lookup} übernimmt dabei die Aufgabe, Variablen aus der Hiera-Hierarchie zu lesen. Diese werden dann in das Template eingesetzt. Durch eine weitere \texttt{file}-Ressource (Zeile 18) wird die Datei \texttt{index.html} gezielt entfernt, um zu verhindern, dass die Standardseite vom Webserver ausgeliefert wird. Am Ende sorgt die Ressource \texttt{service} (Zeile 19) dafür, dass der Apache-Dienst aktiv ist und automatisch beim Systemstart geladen wird. 
+Im ersten Schritt installiert das Webserver-Modul die benötigten Pakete über die Ressource package (Zeile 2-5). Die Angabe als Array ermöglicht eine gebündelte Installation von Apache2 sowie den nötigen \gls{php}-Komponenten zur Datenbankanbindung. Durch den Parameter \texttt{notify} (Zeile 4) wird sichergestellt, dass der Webserver automatisch neugestartet wird, falls eine Änderung an den Paketen vorgenommen wird. Im Anschluss wird mit der Ressource \texttt{file} (Zeile 6–17) die Anwendung unter \texttt{/var/www/html/index.php} abgelegt. Als Inhalt dient ein Template, welches durch den Aufruf \texttt{epp(...)} eingebunden wird. Die Funktion \texttt{lookup} übernimmt dabei die Aufgabe, Variablen aus der Hiera-Hierarchie zu lesen. Diese werden dann in das Template eingesetzt. Durch eine weitere \texttt{file}-Ressource (Zeile 18) wird die Datei \texttt{index.html} gezielt entfernt, um zu verhindern, dass die Standardseite vom Webserver ausgeliefert wird. Am Ende sorgt die Ressource \texttt{service} (Zeile 19) dafür, dass der Apache-Dienst aktiv ist und automatisch beim Systemstart geladen wird. 
 
 Nach dem bereits beschriebenen Web-Modul wird nun ein Ausschnitt aus der zugehörigen Template-Datei betrachtet. 
 
