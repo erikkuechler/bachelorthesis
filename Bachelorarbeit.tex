@@ -1075,7 +1075,7 @@ Dieser Effekt lässt sich objektiv dadurch erklären, dass Ansible die definiert
 
 \section{Benutzerfreundlichkeit}
 
-Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Code erfasst, der im Rahmen der praktischen Implementierung der Use Cases entstanden ist. Erfasst wurden dabei ausschließlich die effektiven, nicht-kommentierten und nicht-leeren Zeilen der Dateien. Eine identische Aufgabe könnte theoretisch auch mit mehr oder weniger Codezeilen realisiert werden, etwa durch den Einsatz zusätzlicher Module oder Funktionen. Die Messung erlaubt dennoch einen relativen Vergleich des typischen Codeumfangs bei gleichwertiger Zielsetzung.
+Zur Einschätzung der Benutzerfreundlichkeit wurde die Menge an geschriebenem Code gemessen, der im Rahmen der praktischen Implementierung der Use Cases entstanden ist. Erfasst wurden dabei ausschließlich die effektiven, nicht-kommentierten und nicht-leeren Zeilen der Dateien. Eine identische Aufgabe könnte theoretisch auch mit mehr oder weniger Codezeilen realisiert werden, etwa durch den Einsatz zusätzlicher Module oder Funktionen. Die Messung erlaubt dennoch einen relativen Vergleich des typischen Codeumfangs bei gleichwertiger Zielsetzung.
 
 \begin{figure}[H]
   \centering
@@ -1093,6 +1093,13 @@ Der subjektive Eindruck bei der Implementierung hat sich unterschieden. Ansible 
 \section{Wartbarkeit}
 
 Die Wartbarkeit bezieht sich auf die Fähigkeit, bestehende Konfigurationen zu pflegen. Im folgenden werden die 3 Werkzeuge anhand subjektiver Beobachtungen mit den Implementierungen in den drei Use Cases gegenübergestellt.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Abbildungen/wartbarkeit2.png}
+  \caption{Vergleich der Wartbarkeit}
+  \label{fig:wartbarkeit}
+\end{figure}
 
 Ansible erlaubt die Strukturierung durch Rollen. Veränderungen am Zielsystem werden nicht automatisch erkannt oder rückgemeldet. Damit ist Wiederverwendbarkeit zwar gegeben, Konsistenzprüfung aber nicht.
 
