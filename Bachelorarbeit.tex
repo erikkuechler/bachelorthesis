@@ -1069,7 +1069,7 @@ Zur Bewertung der Zeiteffizienz wurde die Ausführungsdauer jedes Tools in den d
   \label{fig:zeiteffizienz}
 \end{figure}
 
-Die in Abbildung~\ref{fig:zeiteffizienz} dargestellten Mittelwerte zeigen, dass sich die Ausführungszeit zwischen den Tools unterscheidet. Während im ersten Use Case die Differenzen gering sind, zeigt sich ab Use Case 2 ein deutlicher Anstieg bei Ansible. Im dritten Use Case braucht Ansible im Mittel fast doppelt so langsam wie die anderen beiden Tools.
+Die in Abbildung~\ref{fig:zeiteffizienz} dargestellten Mittelwerte zeigen, dass sich die Ausführungszeit zwischen den Tools unterscheidet. Während im ersten Use Case die Differenzen gering sind, zeigt sich ab Use Case 2 ein deutlicher Anstieg bei Ansible. Im dritten Use Case braucht Ansible im Mittel fast doppelt so lange wie die anderen beiden Tools.
 
 Dieser Effekt lässt sich objektiv dadurch erklären, dass Ansible die definierten Plays nacheinander ausführt und dabei jeden Play-Block sequentiell abarbeitet. Innerhalb eines Plays erfolgt die Ausführung zwar parallel auf den betroffenen Hosts, jedoch wird die Verarbeitung zwischen den Plays nicht parallelisiert. Im Gegensatz dazu erfolgt die Verarbeitung bei Puppet durch kontinuierlich aktive Agenten und bei NixOS durch den gleichzeitigen Rebuild auf mehreren Hosts. Die Tools profitieren somit stärker von paralleler Ausführung, was sich in der niedrigeren Gesamtdauer widerspiegelt.
 
